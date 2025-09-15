@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SDG 4: An Annotated Digital Narrative on Quality Education</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Source+Serif+Pro:wght@600;700;900&display=swap" rel="stylesheet">
+    <link href='https://fonts.googleapis.com/css?family=Amethysta' rel='stylesheet' type='text/css'>
+    <link href='https://fonts.googleapis.com/css?family=Caesar+Dressing' rel='stylesheet' type='text/css'>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        :root {
+            --sdg-blue: #0a4879;
+            --sdg-red: #c5192d;
+            --sdg-green: #279b48;
+            --sdg-yellow: #f9b233;
+            --light-bg: #f8f9fa;
+            --dark-text: #1a1a1a;
+            --medium-text: #495057;
+            --light-text: #6c757d;
+            --border-color: #dee2e6;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        h1, h2, h3 { font-family: 'Source Serif Pro', serif; letter-spacing: -0.02em; }
+
+        .slide-section {
+            min-height: 100vh; width: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            padding: 9rem 2rem 6rem; position: relative; overflow: hidden;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s cubic-bezier(0.165, 0.84, 0.44, 1), transform 0.8s cubic-bezier(0.165, 0.84, 0.44, 1); }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        header { transition: background-color 0.4s ease, box-shadow 0.4s ease; }
+        #scroll-progress { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--sdg-blue), var(--sdg-red)); width: 0%; z-index: 100; transition: width 0.1s; }
+        
+        /* --- Dot Navigation --- */
+        #dot-nav { position: fixed; top: 50%; right: 1.5rem; transform: translateY(-50%); z-index: 40; display: flex; flex-direction: column; gap: 1rem; }
+        .dot-link { width: 12px; height: 12px; background-color: #ccc; border-radius: 50%; transition: all 0.3s ease; position: relative; }
+        .dot-link.active { background-color: var(--sdg-blue); transform: scale(1.4); }
+        .dot-link .tooltip { position: absolute; top: 50%; right: 150%; transform: translateY(-50%); background-color: var(--dark-text); color: white; padding: 0.25rem 0.75rem; border-radius: 0.5rem; font-size: 0.8rem; white-space: nowrap; opacity: 0; transition: opacity 0.3s ease; pointer-events: none; }
+        .dot-link:hover .tooltip { opacity: 1; }
+
+        /* --- UPDATED: MODAL & POPUP STYLES --- */
+        .popup-backdrop { position: fixed; inset: 0; background-color: rgba(0,0,0,0.6); z-index: 200; opacity: 0; transition: opacity 0.4s ease; pointer-events: none; }
+        .popup-backdrop.visible { opacity: 1; pointer-events: auto; }
+        .popup-modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.95); width: 90%; max-width: 600px; background-color: white; border-radius: 1.5rem; box-shadow: 0 20px 50px rgba(0,0,0,0.3); z-index: 201; opacity: 0; transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: none; display: flex; flex-direction: column; max-height: 90vh; }
+        .popup-backdrop.visible .popup-modal { opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: auto; }
+        .popup-close-btn { position: absolute; top: 1rem; right: 1rem; background: #f1f3f5; border-radius: 50%; width: 2.5rem; height: 2.5rem; display: grid; place-items: center; cursor: pointer; transition: background-color 0.2s; font-size: 1.5rem; color: var(--medium-text); }
+        #content-modal-body { padding: 1.5rem 2rem 2rem; overflow-y: auto; }
+        #content-modal-header { padding: 1.5rem 2rem; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; gap: 1rem; }
+        #content-modal-header i { font-size: 1.5rem; color: var(--sdg-blue); }
+        #content-modal-header h2 { font-size: 1.5rem; font-weight: 700; margin: 0; }
+        #content-modal-footer { padding: 1rem 2rem; border-top: 1px solid var(--border-color); text-align: right; }
+        .modal-ref-btn { background-color: #e0e9f1; color: var(--sdg-blue); font-weight: 600; font-size: 0.9rem; padding: 0.5rem 1rem; border-radius: 0.5rem; cursor: pointer; transition: all 0.2s ease; }
+        .modal-ref-btn:hover { background-color: var(--sdg-blue); color: white; }
+
+        
+        /* --- EXPLAINER POPOVER --- */
+        .explainer-icon {
+            display: inline-block;
+            margin-left: 0.4rem;
+            color: var(--sdg-blue);
+            cursor: pointer;
+            border-radius: 50%;
+            width: 1.5rem;
+            height: 1.5rem;
+            text-align: center;
+            line-height: 1.5rem;
+            background-color: rgba(10, 72, 121, 0.1);
+            transition: all 0.2s ease;
+            font-style: normal;
+        }
+        .explainer-icon:hover { background-color: rgba(10, 72, 121, 0.2); transform: scale(1.1); }
+        #explainer-popover {
+            position: absolute;
+            width: 300px;
+            background-color: var(--dark-text);
+            color: white;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 250;
+            opacity: 0;
+            transform: scale(0.95) translateY(-10px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            pointer-events: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        #explainer-popover.visible { opacity: 1; transform: scale(1) translateY(0); }
+
+        /* --- REFERENCES SIDEBAR --- */
+        #ref-toggle-btn { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 100; background-color: var(--sdg-blue); color: white; width: 4rem; height: 4rem; border-radius: 50%; box-shadow: 0 5px 15px rgba(0,0,0,0.2); display: grid; place-items: center; font-size: 1.5rem; cursor: pointer; transition: transform 0.3s ease; }
+        #ref-toggle-btn:hover { transform: scale(1.1); }
+        #ref-sidebar { position: fixed; top: 0; right: 0; width: 100%; max-width: 480px; height: 100vh; background-color: white; z-index: 300; box-shadow: -10px 0 30px rgba(0,0,0,0.1); transform: translateX(100%); transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); display: flex; flex-direction: column; }
+        #ref-sidebar.open { transform: translateX(0); }
+        #ref-sidebar-header { padding: 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        #ref-sidebar-header h2 { font-size: 1.5rem; font-weight: 700; color: var(--dark-text); }
+        #ref-sidebar-close-btn { background: #f1f3f5; border-radius: 50%; width: 2.5rem; height: 2.5rem; display: grid; place-items: center; cursor: pointer; transition: background-color 0.2s; font-size: 1.5rem; color: var(--medium-text); }
+        #ref-list { list-style: none; padding: 1.5rem; margin: 0; flex-grow: 1; overflow-y: auto; }
+        #ref-list li { padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem; display: flex; gap: 1rem; transition: background-color 0.4s ease; }
+        #ref-list li.highlight { background-color: #e0e9f1; }
+        #ref-list .ref-number { font-weight: 700; color: var(--sdg-blue); }
+        #ref-list .ref-text { font-size: 0.9rem; color: var(--medium-text); line-height: 1.6; }
+        #ref-list .ref-text a { color: var(--sdg-blue); text-decoration: underline; }
+
+        /* --- CITATION STYLES --- */
+        .citation { cursor: pointer; }
+        .citation a { font-size: 0.7em; vertical-align: super; color: var(--sdg-blue); text-decoration: none; font-weight: bold; padding: 0 0.1em; }
+        .citation:hover a { background-color: #e0e9f1; }
+        
+        /* --- Interactive Tiles & Cards --- */
+        .interactive-tile { background-color: white; border: 1px solid var(--border-color); border-radius: 1rem; padding: 1.5rem; text-align: left; cursor: pointer; transition: all 0.3s ease; display: flex; flex-direction: column; }
+        .interactive-tile:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.08); border-color: var(--sdg-blue); }
+        .interactive-tile .icon { font-size: 2.5rem; margin-bottom: 1rem; }
+        .interactive-tile .tile-content { flex-grow: 1; }
+        .interactive-tile .tile-title { font-family: 'Inter', sans-serif; font-weight: 700; font-size: 1.25rem; color: var(--dark-text); }
+        .interactive-tile .tile-subtitle { font-family: 'Inter', sans-serif; font-weight: 500; font-size: 1rem; color: var(--medium-text); margin-top: 0.25rem; }
+        .interactive-tile .tile-indicator { font-size: 0.8rem; color: var(--light-text); margin-top: 0.75rem; line-height: 1.4; }
+        .interactive-tile .tile-footer { font-size: 0.8rem; color: var(--sdg-blue); font-weight: 600; margin-top: 1rem; }
+        .policy-card { cursor: pointer; transition: all 0.3s ease; }
+        .policy-card:hover { transform: translateY(-5px) scale(1.02); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+
+        /* --- Target Type Icon for Architecture Cards --- */
+        .interactive-tile {
+            position: relative; /* Needed for absolute positioning of child */
+            overflow: hidden; /* Hide anything outside the tile */
+        }
+        .target-type-icon {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.2rem;
+            color: var(--sdg-blue);
+            background-color: rgba(10, 72, 121, 0.1);
+            border-radius: 50%;
+            width: 2.2rem;
+            height: 2.2rem;
+            display: grid;
+            place-items: center;
+            z-index: 10;
+            transition: transform 0.3s ease;
+        }
+        .interactive-tile:hover .target-type-icon {
+            transform: scale(1.1);
+        }
+
+        /* --- Target Type Icon Legends for Architecture Description --- */
+        .target-legend {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.9em; /* Slightly smaller than surrounding text */
+            font-weight: 600;
+            color: var(--sdg-blue);
+            background-color: rgba(10, 72, 121, 0.08); /* Subtle background */
+            padding: 0.2em 0.5em;
+            border-radius: 0.3em;
+            vertical-align: middle; /* Align with text baseline */
+        }
+        .target-legend i {
+            font-size: 0.8em; /* Make icon slightly smaller than text within legend */
+        }
+
+        
+
+        /* --- INTERACTIVE KEYWORD --- */
+        .keyword-interactive { color: var(--sdg-blue); font-weight: 600; border-bottom: 2px dotted var(--sdg-blue); cursor: pointer; transition: background-color 0.2s; }
+        .keyword-interactive:hover { background-color: rgba(10, 72, 121, 0.1); }
+
+        /* --- ACCESSIBILITY --- */
+        .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+        
+        /* --- VIDEO BACKGROUND STYLES --- */
+        #lobby-bg { min-width: 100%; min-height: 100%; width: auto; height: auto; }
+
+        /* --- SDG 4 HIGHLIGHT STYLES --- */
+        .sdg-card-glow {
+            position: relative; /* Needed for absolute positioning of child */
+            z-index: 1; /* Ensure it's above other elements if needed */
+        }
+        
+        .sdg-card-glow::after {
+            position: absolute;
+            content: "";
+            top: 0; /* Adjusted to cover the entire card */
+            left: 0;
+            right: 0;
+            bottom: 0; /* Adjusted to cover the entire card */
+            z-index: -1;
+            height: 100%;
+            width: 100%;
+            transform: scale(1.05) translateZ(0); /* Slightly larger to create a glow around the card */
+            filter: blur(8px);
+            transform: scale(1.02) translateZ(0); /* Slightly larger to create a glow around the card */
+            background: linear-gradient(
+              to left,
+              #ff5770, /* Red */
+              #e4428d, /* Pink */
+              #c42da8, /* Darker Pink/Purple */
+              #9e16c3, /* Purple */
+              #6501de, /* Dark Purple */
+              #9e16c3,
+              #c42da8,
+              #e4428d,
+              #ff5770
+            );
+            background-size: 200% 200%;
+            animation: animateGlow 1.25s linear infinite;
+            border-radius: 0.5rem; /* Match the card's border-radius */
+        }
+
+         @keyframes animateGlow {
+          0% {
+            background-position: 0% 50%;
+          }
+          100% {
+            background-position: 200% 50%;
+          }
+        }
+
+        .finland-subtle-border {
+            border: 2px solid var(--sdg-blue);
+        }
+
+        
+
+        /* --- NEW: FAULT LINES SECTION --- */
+        .fault-line-card { background-color: white; border-radius: 1.5rem; padding: 2rem; box-shadow: 0 10px 25px rgba(0,0,0,0.07); }
+        .fault-line-card .stat-label { font-size: 1rem; font-weight: 600; color: var(--medium-text); margin-bottom: 0.5rem; }
+        .fault-line-card .stat-value { font-family: 'Source Serif Pro', serif; font-size: 4rem; font-weight: 900; line-height: 1; }
+        .fault-line-card .stat-context { font-size: 0.9rem; color: var(--light-text); }
+        
+        /* --- NEW: INTERCONNECTIONS SECTION --- */
+        .sdg-interlink-card { cursor: pointer; transition: all 0.3s ease; }
+        .sdg-interlink-card:hover { transform: translateY(-8px); box-shadow: 0 15px 30px rgba(0,0,0,0.12); }
+        
+        /* --- Global Crisis Section Improvements --- */
+        #global-crisis .container {
+            padding-left: 4rem; /* Increased padding */
+            padding-right: 4rem; /* Increased padding */
+        }
+
+        /* --- NEW: NATION DIVIDED SECTION --- */
+        #nation-divided-grid > div { border-radius: 1.5rem; padding: 2.5rem; display: flex; flex-direction: column; color: white; }
+        #nation-divided-grid h3 { font-size: 2.5rem; line-height: 1.1; }
+        .shadow-edu-card { background-color: black; }
+        .edtech-card { background-color: white; }
+
+        .outcome-gradient-bg {
+            background: linear-gradient(-45deg, #e0e9f1, #ffffff, #e0e9f1, #ffffff);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+        }
+
+        .means-gradient-bg {
+            background: linear-gradient(-45deg, #f1e0e0, #ffffff, #f1e0e0, #ffffff);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+        }
+
+        
+
+        @keyframes gradient {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+        
+        /* --- SDG 4 and Peace Section --- */
+        #sdg4-peace {
+            background-color: #e0f2f7; /* Light blue background */
+            background-image: linear-gradient(135deg, #e0f2f7 0%, #c8e6c9 100%); /* Gentle gradient */
+        }
+        #sdg4-peace h2 {
+            color: #0d47a1; /* Darker blue for heading */
+        }
+        #sdg4-peace .card {
+            background-color: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        #sdg4-peace .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+        #sdg4-peace .card i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        #sdg4-peace .card h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        #sdg4-peace .card p {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: var(--medium-text);
+        }
+
+        /* --- Opinions Section --- */
+        .opinion-card {
+            border-radius: 2rem;
+            padding: 2.5rem; /* Keep original padding for now, adjust later if needed */
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            opacity: 0; /* Initially hidden */
+            transition: all 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94); /* Smoother transition */
+        }
+
+        .sharvari-card {
+            background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%); /* Lighter, more vibrant pink gradient */
+            color: #880e4f; /* Dark pink text */
+            border: 2px solid #f48fb1;
+            /* Add subtle glow on hover */
+            box-shadow: 0 0 15px rgba(244, 143, 177, 0.4);
+        }
+        .sharvari-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(244, 143, 177, 0.6);
+        }
+        .sharvari-card i {
+            color: #e91e63; /* Pink icon */
+            transition: transform 0.5s ease-out;
+        }
+        .sharvari-card:hover i {
+            transform: rotate(10deg) scale(1.1);
+        }
+        .sharvari-card .animate-pulse-slow {
+            animation: pulse-slow 3s infinite ease-in-out;
+        }
+        @keyframes pulse-slow {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.9; } /* Slightly less aggressive pulse */
+        }
+
+        .suyash-card {
+            background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%); /* Darker, masculine gradient */
+            color: #e2e8f0; /* Light gray text */
+            border: 2px solid #4a5568;
+            /* Add strong shadow on hover */
+            box-shadow: 0 0 15px rgba(74, 85, 104, 0.4);
+        }
+        .suyash-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(74, 85, 104, 0.6);
+        }
+        .suyash-card i {
+            color: #4299e1; /* Blue icon */
+            transition: transform 0.5s ease-out;
+        }
+        .suyash-card:hover i {
+            transform: scale(1.1);
+        }
+        .suyash-card .animate-fade-in-up {
+            animation: fade-in-up 1s ease-out forwards;
+            animation-delay: 0.5s; /* Delay for sequential animation */
+        }
+        @keyframes fade-in-up {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* General opinion card animations */
+        .reveal.visible .opinion-card[data-animate="sharvari"] {
+            animation: slideInLeft 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+        .reveal.visible .opinion-card[data-animate="suyash"] {
+            animation: slideInRight 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+            animation-delay: 0.2s; /* Stagger animation */
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-100%) scale(0.9); }
+            to { opacity: 1; transform: translateX(0) scale(1); }
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(100%) scale(0.9); }
+            to { opacity: 1; transform: translateX(0) scale(1); }
+        }
+    </style>
+    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+</head>
+<body class="bg-light-bg">
+
+    <div id="scroll-progress"></div>
+
+    
+
+    <nav id="dot-nav"></nav>
+
+    <main data-bs-spy="scroll" data-bs-target="#dot-nav" data-bs-offset="0" tabindex="0">
+        <div id="part1">
+            <section id="lobby" class="slide-section text-white">
+                <video id="lobby-bg" class="absolute inset-0 w-full h-full object-cover z-0" autoplay loop muted playsinline>
+                    <source src="images/SDG_Hero_Background_Video_Generation.mp4" type="video/mp4">
+                </video>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-black/30 z-10"></div>
+                <div class="text-center z-20 p-4 reveal">
+                        <div class="mb-8">
+                            <p class="text-lg font-semibold">Sharvari Tate & Suyash Rahegaonkar</p>
+                            <p class="text-sm">Environment Science | Dr. Prasad Kulkarni | 16 September 2025</p>
+                        </div>
+                    <h1 class="text-5xl md:text-8xl font-black mb-4 tracking-tighter rainbow-spotlight">Quality Education</h1>
+                    <p class="text-lg md:text-2xl mb-10 font-light max-w-3xl mx-auto">Unlocking Tomorrow: The Power of Quality Education</p>
+                    <a href="#intro-sdgs" class="text-lg font-semibold py-4 px-12 shadow-lg bg-[var(--sdg-blue)] text-white rounded-full">Discover the Impact</a>
+                </div>
+                <div class="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 text-4xl animate-bounce"><i class="fa-solid fa-chevron-down"></i></div>
+            </section>
+            
+            <section id="intro-sdgs" class="slide-section bg-light-bg min-h-screen flex items-center justify-center">
+                <div class="container max-w-6xl mx-auto px-8 py-16 text-center reveal">
+                    <h2 class="text-3xl md:text-5xl font-bold text-[var(--sdg-blue)] mb-6">The 17 Goals to Transform Our World <i class="fa-solid fa-lightbulb explainer-icon" data-explainer="The 17 Sustainable Development Goals (SDGs) are a set of interconnected global goals established by the United Nations in 2015. They serve as a universal call to action to end poverty, protect the planet, and ensure that all people enjoy peace and prosperity by 2030."></i></h2>
+                    <p class="text-base md:text-lg text-medium-text mb-8 max-w-3xl mx-auto">The 2030 Agenda for Sustainable Development is a universal roadmap to end poverty, protect the planet, and ensure prosperity. Progress on education (SDG 4) is a catalyst that accelerates gains across all other goals.<span class="citation" data-ref-id="1" tabindex="0"><a>[1]</a></span></p>
+                    <style>
+                        .flip-card {
+                            perspective: 1000px;
+                            cursor: pointer;
+                        }
+                        .flip-card-inner {
+                            position: relative;
+                            width: 100%;
+                            height: 100%;
+                            transition: transform 0.8s cubic-bezier(0.76, 0, 0.24, 1);
+                            transform-style: preserve-3d;
+                        }
+                        /* This is the key: on hover/focus of the card, rotate the inner element */
+                        .flip-card:hover .flip-card-inner,
+                        .flip-card:focus-within .flip-card-inner {
+                            transform: rotateY(180deg);
+                        }
+                        .flip-card-front,
+                        .flip-card-back {
+                            position: absolute;
+                            width: 100%;
+                            height: 100%;
+                            -webkit-backface-visibility: hidden; /* Safari */
+                            backface-visibility: hidden;
+                            display: flex;
+                            flex-direction: column;
+                            align-items: center;
+                            justify-content: center;
+                            border-radius: 0.5rem;
+                        }
+                        .flip-card-back {
+                            transform: rotateY(180deg);
+                        }
+                        .sdg-back-1 { background-color: #E5243B; }
+                        .sdg-back-2 { background-color: #DDA63A; }
+                        .sdg-back-3 { background-color: #4C9F38; }
+                        .sdg-back-4 { background-color: #C5192D; }
+                        .sdg-back-5 { background-color: #FF3A21; }
+                        .sdg-back-6 { background-color: #26BDE2; }
+                        .sdg-back-7 { background-color: #FCC30B; }
+                        .sdg-back-8 { background-color: #A21942; }
+                        .sdg-back-9 { background-color: #FD6925; }
+                        .sdg-back-10 { background-color: #DD1367; }
+                        .sdg-back-11 { background-color: #FD9D24; }
+                        .sdg-back-12 { background-color: #BF8B2E; }
+                        .sdg-back-13 { background-color: #3F7E44; }
+                        .sdg-back-14 { background-color: #0A97D9; }
+                        .sdg-back-15 { background-color: #56C02B; }
+                        .sdg-back-16 { background-color: #00689D; }
+                        .sdg-back-17 { background-color: #19486A; }
+                        .sdg-back-18 { background-color: #1f2937; }
+                    </style>
+                    <div id="sdg-grid" class="grid grid-cols-3 md:grid-cols-6 gap-4 max-w-4xl mx-auto"></div>
+                </div>
+            </section>
+
+            <section id="intro-sdg4" class="slide-section bg-white">
+                <div class="container max-w-7xl mx-auto px-8 reveal">
+                        <h2 class="text-4xl md:text-6xl font-bold text-[var(--sdg-blue)] mb-12 text-center">Introduction to SDG 4</h2>
+                        <div class="grid lg:grid-cols-2 gap-12 items-center">
+                            <div class="text-left">
+                                <h3 class="text-3xl font-bold mb-6">A Paradigm Shift <i class="fa-solid fa-lightbulb explainer-icon" data-explainer="A 'paradigm shift' means a fundamental change in approach or underlying assumptions. SDG 4 shifted the global focus from merely getting children into school (access) to ensuring they receive a high-quality education that is fair for everyone (quality and equity)."></i></h3>
+                                <p class="text-xl leading-relaxed text-medium-text">SDG 4's official aim is to "Ensure inclusive and equitable quality education and promote lifelong learning opportunities for all." This represents a <span class="keyword-interactive" role="button" data-definition="An approach that considers a system's multiple, interconnected parts and how they influence one another to create a comprehensive whole.">holistic framework</span> that moves beyond simple access to encompass quality, equity, and lifelong learning—a true paradigm shift from previous global goals.<span class="citation" data-ref-id="2" tabindex="0"><a>[2]</a></span></p>
+                            </div>
+                            <div class="grid grid-cols-2 gap-6 text-left">
+                                <div class="bg-light-bg p-6 rounded-xl"><i class="fa-solid fa-award text-3xl text-blue-500 mb-4"></i><h4 class="font-bold text-lg mb-2">Quality Learning</h4><p class="text-base">Ensuring effective skills.</p></div>
+                                <div class="bg-light-bg p-6 rounded-xl"><i class="fa-solid fa-universal-access text-3xl text-green-500 mb-4"></i><h4 class="font-bold text-lg mb-2">Access & Equity</h4><p class="text-base">Leaving no one behind.</p></div>
+                                <div class="bg-light-bg p-6 rounded-xl"><i class="fa-solid fa-arrows-rotate text-3xl text-yellow-500 mb-4"></i><h4 class="font-bold text-lg mb-2">Lifelong Learning</h4><p class="text-base">From childhood to adult.</p></div>
+                                <div class="bg-light-bg p-6 rounded-xl"><i class="fa-solid fa-shield-halved text-3xl text-red-500 mb-4"></i><h4 class="font-bold text-lg mb-2">Safe Environments</h4><p class="text-base">Inclusive and secure schools.</p></div>
+                            </div>
+                        </div>
+                </div>
+            </section>
+
+            <section id="sdg4-architecture" class="slide-section bg-light-bg">
+                <div class="container mx-auto reveal">
+                    <h2 class="text-4xl md:text-6xl font-bold text-[var(--sdg-blue)] mb-12 text-center">The Architecture of SDG 4</h2>
+                    <p class="text-lg text-medium-text mb-12 max-w-3xl mx-auto text-center">SDG 4 is a detailed plan with 7 "Outcome" targets <span class="target-legend"><i class="fa-solid fa-bullseye"></i> Outcome</span> (the 'what') and 3 "Means of Implementation" <span class="target-legend"><i class="fa-solid fa-gears"></i> Means</span> (the 'how').<span class="citation" data-ref-id="3" tabindex="0"><a>[3]</a></span></p>
+                    <div id="targets-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6"></div>
+                </div>
+            </section>
+            <!-- SECTION ADDED & REDESIGNED: Interconnections -->
+            <section id="sdg-interconnections" class="slide-section bg-light-bg relative">
+                <video id="interconnections-video" class="absolute inset-0 w-full h-full object-cover z-0" autoplay muted playsinline>
+                    <source type="video/mp4">
+                </video>
+                <div class="absolute inset-0 bg-white/80 z-10"></div>
+                <div class="container mx-auto reveal text-center relative z-20">
+                    <h2 class="text-4xl md:text-6xl font-bold text-[var(--sdg-blue)] mb-8">SDG 4: A Catalyst for Change</h2>
+                    <p class="text-lg text-medium-text mb-12 max-w-3xl mx-auto">Investing in education is not a siloed effort. It creates powerful synergies that accelerate progress across numerous other SDGs, though trade-offs must also be managed.<span class="citation" data-ref-id="11" tabindex="0"><a>[11]</a></span></p>
+                    <div id="interlink-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6"></div>
+                </div>
+            </section>
+                <section id="global-education-overview" class="slide-section bg-white">
+                    <div class="container mx-auto text-center reveal">
+                        <h2 class="text-4xl md:text-6xl font-bold text-[var(--sdg-blue)] mb-12">Global Education Landscape: Challenges and Progress</h2>
+                        <p class="text-lg text-medium-text mb-8 max-w-4xl mx-auto">Despite significant global efforts, the world still faces critical challenges in ensuring quality education for all. Millions remain out of school, and a pervasive learning crisis undermines foundational skills.</p>
+                        <div class="grid lg:grid-cols-2 gap-8 items-center">
+                            <div class="bg-light-bg p-8 rounded-2xl text-center">
+                                <i class="fa-solid fa-school-slash text-6xl text-red-600 mb-4"></i>
+                                <h3 class="text-2xl font-bold mb-2">Out-of-School Children & Youth</h3>
+                                <p class="text-7xl font-extrabold text-[var(--sdg-red)]">272M</p>
+                                <p class="text-medium-text mt-2 text-lg font-medium">children and youth remain out of school globally as of 2024.<span class="citation" data-ref-id="4" tabindex="0"><a>[4]</a></span></p>
+                            </div>
+                            <div class="bg-light-bg p-8 rounded-2xl text-center">
+                                <i class="fa-solid fa-book-open-reader text-6xl text-orange-600 mb-4"></i>
+                                <h3 class="text-2xl font-bold mb-2">Global Learning Poverty</h3>
+                                <p class="text-7xl font-extrabold text-[var(--sdg-yellow)]">57%</p>
+                                <p class="text-medium-text mt-2 text-lg font-medium">of children globally are unable to read and understand a simple text by age 10.<span class="citation" data-ref-id="6" tabindex="0"><a>[6]</a></span></p>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </section>
+                <section id="global-bright-spots" class="slide-section bg-white">
+                    <div class="container mx-auto text-center reveal">
+                        <h2 class="text-4xl md:text-6xl font-bold text-[var(--sdg-blue)] mb-12">Global Bright Spots: Innovations in Education</h2>
+                        <div id="global-innovations-grid" class="grid md:grid-cols-3 gap-8"></div>
+                    </div>
+                </section>
+
+            <section id="global-crisis" class="slide-section bg-white">
+                <div class="container mx-auto text-center reveal">
+                    <h2 class="text-4xl md:text-6xl font-bold text-[var(--sdg-blue)] mb-4">The Twin Crises: Learning & Access</h2>
+                    <p class="text-lg text-medium-text mb-12 max-w-4xl mx-auto">The world faces a profound learning crisis and persistent challenges in access. As of late 2024, <strong>251 million children and youth are out of school worldwide</strong>, a figure that has seen only a 1% reduction since 2015. This stagnation is exacerbated by extreme climate events and escalating conflicts, disrupting the education of millions more.<span class="citation" data-ref-id="4" tabindex="0"><a>[4]</a></span></p>
+                    <div class="grid lg:grid-cols-2 gap-8 items-center">
+                        <div class="bg-light-bg p-8 rounded-2xl text-center">
+                            <i class="fa-solid fa-book-open-reader text-6xl text-red-600 mb-4"></i>
+                            <h3 class="text-2xl font-bold mb-2">The Learning Crisis</h3>
+                            <p class="text-7xl font-extrabold text-[var(--sdg-red)]">~2/3 <i class="fa-solid fa-lightbulb explainer-icon" data-explainer="Globally, nearly two-thirds of 10-year-olds are unable to read and understand a simple text (Learning Poverty). This figure was 57% pre-pandemic in low- and middle-income countries, highlighting a severe crisis in foundational learning."></i></p>
+                            <p class="text-medium-text mt-2 text-lg font-medium">Of 10-year-olds globally are unable to read and understand a simple text. Only 50% of students achieve minimum proficiency in reading and mathematics.<span class="citation" data-ref-id="10" tabindex="0"><a>[10]</a></span> In Sub-Saharan Africa, Learning Poverty affects 86% of children.<span class="citation" data-ref-id="6" tabindex="0"><a>[6]</a></span></p>
+                        </div>
+                        <div class="bg-light-bg p-8 rounded-2xl text-center">
+                            <h3 class="font-bold text-2xl mb-4 text-dark-text text-center">Out-of-School Youth by Level <i class="fa-solid fa-lightbulb explainer-icon" data-explainer="This chart illustrates the breakdown of the 251 million children and youth out of school globally. Sub-Saharan Africa accounts for over half, and girls and young women make up 122 million (48%) of this population. Upper Secondary (ages 15-17) often shows the largest numbers due to economic pressures and lack of access."></i></h3>
+                            <div class="h-80"><canvas id="outOfSchoolChart"></canvas></div>
+                             <div id="outOfSchoolChart-a11y" class="visually-hidden" aria-live="polite"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="cost-of-inaction" class="slide-section bg-gray-900 text-white">
+                <div class="text-center reveal">
+                    <h2 class="text-4xl md:text-7xl font-black tracking-tighter">$17,000,000,000,000</h2>
+                    <p class="text-lg md:text-2xl mt-4 max-w-3xl mx-auto">The estimated loss in lifetime earnings for today's generation of students due to COVID-19 related school closures and the ensuing learning crisis.<span class="citation" data-ref-id="7" tabindex="0"><a>[7]</a></span> This is not just an education crisis; it is a generational economic catastrophe.</p>
+                </div>
+            </section>
+
+            <section id="covid-impact-visual" class="slide-section bg-white">
+                <div class="container mx-auto text-center reveal">
+                    <h2 class="text-4xl md:text-6xl font-bold text-[var(--sdg-blue)] mb-12">COVID-19: A Catastrophe for Education</h2>
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <!-- Card 1: $17 Trillion Loss -->
+                        <div class="bg-light-bg p-8 rounded-2xl shadow-lg flex flex-col justify-between">
+                            <div>
+                                <i class="fa-solid fa-sack-dollar text-6xl text-red-600 mb-4"></i>
+                                <p class="text-5xl font-extrabold text-red-600 mb-2">$17 Trillion</p>
+                                <p class="text-lg font-medium text-medium-text">Projected loss in <span class="keyword-interactive" role="button" data-definition="The total income an individual is expected to earn over their entire working life. Pandemic-induced learning losses significantly reduce this potential, impacting economic growth.">lifetime earnings</span> for this generation of students.<span class="citation" data-ref-id="16" tabindex="0"><a>[16]</a></span></p>
+                            </div>
+                            <p class="text-sm text-light-text mt-4">Equivalent to 14% of current global GDP.</p>
+                        </div>
+
+                        <!-- Card 2: Learners Out of School -->
+                        <div class="bg-light-bg p-8 rounded-2xl shadow-lg flex flex-col justify-between">
+                            <div>
+                                <i class="fa-solid fa-school-slash text-6xl text-yellow-600 mb-4"></i>
+                                <p class="text-5xl font-extrabold text-yellow-600 mb-2">1.6 Billion</p>
+                                <p class="text-lg font-medium text-medium-text">Learners out of school at the peak of the crisis.<span class="citation" data-ref-id="11" tabindex="0"><a>[11]</a></span></p>
+                            </div>
+                            <p class="text-sm text-light-text mt-4">Affected 95% of the world's student population across 195 countries.</p>
+                        </div>
+
+                        <!-- Card 3: School Closures -->
+                        <div class="bg-light-bg p-8 rounded-2xl shadow-lg flex flex-col justify-between">
+                            <div>
+                                <i class="fa-solid fa-calendar-xmark text-6xl text-blue-600 mb-4"></i>
+                                <p class="text-5xl font-extrabold text-blue-600 mb-2">199 Days</p>
+                                <p class="text-lg font-medium text-medium-text">Average school closures experienced by students.<span class="citation" data-ref-id="12" tabindex="0"><a>[12]</a></span></p>
+                            </div>
+                            <p class="text-sm text-light-text mt-4">Between March 2020 and September 2021, a historic disruption.</p>
+                        </div>
+
+                        <!-- Card 4: Learning Poverty Surge -->
+                        <div class="bg-light-bg p-8 rounded-2xl shadow-lg flex flex-col justify-between">
+                            <div>
+                                <i class="fa-solid fa-book-open-reader text-6xl text-orange-600 mb-4"></i>
+                                <p class="text-5xl font-extrabold text-orange-600 mb-2">70%</p>
+                                <p class="text-lg font-medium text-medium-text">Projected learning poverty rate for 10-year-olds in low- & middle-income countries.<span class="citation" data-ref-id="16" tabindex="0"><a>[16]</a></span></p>
+                            </div>
+                            <p class="text-sm text-light-text mt-4">Up from 53% pre-pandemic, a devastating surge.</p>
+                        </div>
+
+                        <!-- Card 5: Digital Divide -->
+                        <div class="bg-light-bg p-8 rounded-2xl shadow-lg flex flex-col justify-between">
+                            <div>
+                                <i class="fa-solid fa-wifi-slash text-6xl text-purple-600 mb-4"></i>
+                                <p class="text-5xl font-extrabold text-purple-600 mb-2">463 Million</p>
+                                <p class="text-lg font-medium text-medium-text">Children with no access to remote learning.<span class="citation" data-ref-id="17" tabindex="0"><a>[17]</a></span></p>
+                            </div>
+                            <p class="text-sm text-light-text mt-4">Nearly a third of all students, due to lack of devices or internet.</p>
+                        </div>
+
+                        <!-- Card 6: Education Gains Wiped Out -->
+                        <div class="bg-light-bg p-8 rounded-2xl shadow-lg flex flex-col justify-between">
+                            <div>
+                                <i class="fa-solid fa-hourglass-end text-6xl text-green-600 mb-4"></i>
+                                <p class="text-5xl font-extrabold text-green-600 mb-2">20 Years</p>
+                                <p class="text-lg font-medium text-medium-text">Of education gains wiped out by the pandemic.<span class="citation" data-ref-id="19" tabindex="0"><a>[19]</a></span></p>
+                            </div>
+                            <p class="text-sm text-light-text mt-4">An additional 24 million learners at risk of never returning to school.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div id="part2">
+                <section id="india-indicators" class="slide-section bg-light-bg relative">
+                    <video class="absolute inset-0 w-full h-full object-cover z-0" autoplay loop muted playsinline>
+                        <source src="images/india-progress.mp4" type="video/mp4">
+                    </video>
+                    <div class="absolute inset-0 bg-white/80 z-10"></div>
+                    <div class="container mx-auto reveal text-center relative z-20">
+                        <h2 class="text-4xl md:text-6xl font-bold text-[var(--sdg-blue)] mb-12">India's Progress Dashboard (2023-24)</h2>
+                        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                            <div class="bg-white p-6 rounded-2xl shadow-sm">
+                                <p class="text-lg font-bold text-medium-text">SDG India Index Score <i class="fa-solid fa-lightbulb explainer-icon" data-explainer="This is a composite score calculated by NITI Aayog that measures a state's or the country's performance on SDG 4 based on multiple indicators. A score of 71 places India firmly in the 'Front Runner' category (scores 65-99)."></i></p>
+                                <p class="text-6xl font-extrabold text-green-600 mt-2">61</p>
+                                <p class="mt-2 text-sm font-medium text-green-600">▲ Up 4 points from 57 in 2020-21<span class="citation" data-ref-id="10" tabindex="0"><a>[10]</a></span></p>
+                            </div>
+                            <div class="bg-white p-6 rounded-2xl shadow-sm">
+                                <p class="text-lg font-bold text-medium-text">Elementary Enrolment (ANER) <i class="fa-solid fa-lightbulb explainer-icon" data-explainer="Adjusted Net Enrolment Ratio. This tells us the percentage of children in the official age group for elementary school who are actually enrolled. The latest data shows a significant decline, indicating challenges in maintaining universal access."></i></p>
+                                <p class="text-6xl font-extrabold text-blue-600 mt-2">96.5% <i class="fa-solid fa-children text-4xl align-middle ml-2"></i></p>
+                                <p class="mt-2 text-sm font-medium text-blue-600">▲ Up from 95.2% in 2020-21<span class="citation" data-ref-id="10" tabindex="0"><a>[10]</a></span></p>
+                            </div>
+                            <div class="bg-white p-6 rounded-2xl shadow-sm">
+                   <p class="text-lg font-bold text-medium-text">Secondary Enrolment (GER) <i class="fa-solid fa-lightbulb explainer-icon" data-explainer="Gross Enrolment Ratio. This can be over 100% as it includes students of any age enrolled at the secondary level. It shows overall capacity and progress towards universal secondary education."></i></p>
+                  <p class="text-6xl font-extrabold text-yellow-600 mt-2">77.4%</p>
+                  <p class="mt-2 text-sm font-medium text-yellow-600">Efforts underway to bridge gaps<span class="citation" data-ref-id="24" tabindex="0"><a>[24]</a></span></p>
+              </div>
+               <div class="bg-white p-6 rounded-2xl shadow-sm">
+                   <p class="text-lg font-bold text-medium-text">Higher Secondary (GER) <i class="fa-solid fa-lightbulb explainer-icon" data-explainer="Gross Enrolment Ratio for Higher Secondary (Classes 11-12). This is a key indicator for progress towards the NEP 2020 goal of 100% GER by 2030."></i></p>
+                  <p class="text-6xl font-extrabold text-orange-600 mt-2">56.2%</p>
+                  <p class="mt-2 text-sm font-medium text-orange-600">A key focus area for improvement<span class="citation" data-ref-id="24" tabindex="0"><a>[24]</a></span></p>
+              </div>
+               
+                        </div>
+                    </div>
+                </section>
+            
+            <section id="india-paradox" class="slide-section bg-gray-900 text-gray-200">
+                <div class="container mx-auto text-center reveal">
+                    <h2 id="paradox-title" class="text-4xl md:text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-500 mb-4">The Great Indian Paradox</h2>
+                    <p id="paradox-text" class="text-lg text-gray-300 mb-12 max-w-4xl mx-auto">India's success in ensuring access to education is a monumental achievement. However, this success in access masks a deep and persistent crisis in learning outcomes.</p>
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-12">
+                        <!-- Stat Card 1: Class III Reading -->
+                        <div class="bg-white/5 backdrop-blur-xl border border-white/10 p-6 rounded-2xl text-center flex flex-col reveal" style="transition-delay: 100ms;">
+                            <i class="fa-solid fa-book-open-reader text-4xl text-red-400 mb-3 mx-auto"></i>
+                            <p class="text-5xl font-extrabold text-red-400 mb-2">76.6%</p>
+                            <h3 class="text-lg font-bold text-white mb-2">Class III Can't Read Class II Text</h3>
+                            <p class="text-gray-400 text-xs flex-grow">Of Class III students in rural India cannot read a Class II-level text. A foundational crisis.<span class="citation" data-ref-id="23" tabindex="0"><a>[23]</a></span></p>
+                        </div>
+
+                        <!-- Stat Card 2: Class III Math -->
+                        <div class="bg-white/5 backdrop-blur-xl border border-white/10 p-6 rounded-2xl text-center flex flex-col reveal" style="transition-delay: 200ms;">
+                            <i class="fa-solid fa-calculator text-4xl text-orange-400 mb-3 mx-auto"></i>
+                            <p class="text-5xl font-extrabold text-orange-400 mb-2">2/3</p>
+                            <h3 class="text-lg font-bold text-white mb-2">Class III Struggle with Subtraction</h3>
+                            <p class="text-gray-400 text-xs flex-grow">Of Class III students still struggle with basic subtraction. Numeracy skills are critically low.<span class="citation" data-ref-id="23" tabindex="0"><a>[23]</a></span></p>
+                        </div>
+
+                        <!-- Stat Card 3: Youth Reading (14-18) -->
+                        <div class="bg-white/5 backdrop-blur-xl border border-white/10 p-6 rounded-2xl text-center flex flex-col reveal" style="transition-delay: 300ms;">
+                            <i class="fa-solid fa-user-graduate text-4xl text-yellow-400 mb-3 mx-auto"></i>
+                            <p class="text-5xl font-extrabold text-yellow-400 mb-2">25%</p>
+                            <h3 class="text-lg font-bold text-white mb-2">Youth (14-18) Lack Basic Reading</h3>
+                            <p class="text-gray-400 text-xs flex-grow">Of youth aged 14-18 cannot read a Class II-level text fluently. Basic literacy gaps persist into adolescence.<span class="citation" data-ref-id="25" tabindex="0"><a>[25]</a></span></p>
+                        </div>
+
+                        <!-- Stat Card 4: Youth Math (14-18) -->
+                        <div class="bg-white/5 backdrop-blur-xl border border-white/10 p-6 rounded-2xl text-center flex flex-col reveal" style="transition-delay: 400ms;">
+                            <i class="fa-solid fa-chart-simple text-4xl text-purple-400 mb-3 mx-auto"></i>
+                            <p class="text-5xl font-extrabold text-purple-400 mb-2">50%+</p>
+                            <h3 class="text-lg font-bold text-white mb-2">Youth (14-18) Fail Grade 5 Math</h3>
+                            <p class="text-gray-400 text-xs flex-grow">Of youth aged 14-18 struggle with Grade 5 arithmetic skills. Functional numeracy is a major challenge.<span class="citation" data-ref-id="25" tabindex="0"><a>[25]</a></span></p>
+                        </div>
+
+                        <!-- Stat Card 5: Digital Divide (Gender) -->
+                        <div class="bg-white/5 backdrop-blur-xl border border-white/10 p-6 rounded-2xl text-center flex flex-col reveal" style="transition-delay: 500ms;">
+                            <i class="fa-solid fa-mobile-screen-button text-4xl text-blue-400 mb-3 mx-auto"></i>
+                            <p class="text-5xl font-extrabold text-blue-400 mb-2">2x</p>
+                            <h3 class="text-lg font-bold text-white mb-2">Boys More Likely to Own Smartphones</h3>
+                            <p class="text-gray-400 text-xs flex-grow">Boys are more than twice as likely as girls to own their own smartphone, exacerbating the digital gender gap.<span class="citation" data-ref-id="25" tabindex="0"><a>[25]</a></span></p>
+                        </div>
+
+                        <!-- Stat Card 6: Learning Poverty Crisis -->
+                        <div class="bg-white/5 backdrop-blur-xl border border-white/10 p-6 rounded-2xl text-center flex flex-col reveal" style="transition-delay: 600ms;">
+                            <i class="fa-solid fa-triangle-exclamation text-4xl text-gray-400 mb-3 mx-auto"></i>
+                            <div class="flex justify-around items-center w-full mb-2">
+                                <div>
+                                    <p class="text-5xl font-extrabold text-blue-400">56%</p>
+                                    <p class="text-xs text-gray-400">(Pre-COVID)<span class="citation" data-ref-id="26"><a>[26]</a></span></p>
+                                </div>
+                                <div class="text-2xl text-gray-500">&rarr;</div>
+                                <div>
+                                    <p class="text-5xl font-extrabold text-red-400">70%</p>
+                                    <p class="text-xs text-gray-400">(Post-COVID)<span class="citation" data-ref-id="27"><a>[27]</a></span></p>
+                                </div>
+                            </div>
+                            <h3 class="text-lg font-bold text-white mt-2 mb-1">Learning Poverty Crisis</h3>
+                            <p class="text-gray-400 text-xs flex-grow">The percentage of 10-year-olds unable to read and understand a simple text.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+                <section id="india-policies" class="slide-section bg-light-bg">
+                    <div class="container mx-auto reveal text-center">
+                        <div>
+                            <h2 class="text-4xl md:text-5xl font-bold text-[var(--sdg-blue)] mb-4">From First Steps to Future Ready</h2>
+                            <p class="text-lg text-medium-text max-w-3xl mx-auto">A Nation's Commitment to Education, visualized as a journey from the foundational vision of NEP 2020 to its on-ground missions.</p>
+                        </div>
+                        
+                        <div class="mt-12 w-full max-w-4xl mx-auto">
+                            <!-- NEP Card -->
+                            <div class="flex justify-center">
+                                <div class="policy-card bg-white p-6 rounded-2xl shadow-lg inline-block cursor-pointer" data-modal-type="policy" data-id="nep">
+                                    <i class="fa-solid fa-landmark text-4xl text-[var(--sdg-blue)] mb-4"></i>
+                                    <h3 class="text-2xl font-bold mb-2">NEP 2020</h3>
+                                    <p class="text-medium-text text-sm">The Guiding Vision</p>
+                                </div>
+                            </div>
+                
+                            <!-- Connector -->
+                            <div class="h-16 w-px bg-gray-300 mx-auto"></div>
+                
+                            <!-- Three Cards -->
+                            <div class="grid md:grid-cols-3 gap-8">
+                                <div class="policy-card bg-white p-6 rounded-2xl shadow-md cursor-pointer" data-modal-type="policy" data-id="nipun">
+                                    <i class="fa-solid fa-book-reader text-4xl text-red-500 mb-2"></i>
+                                    <h3 class="font-bold text-lg">NIPUN Bharat</h3>
+                                    <p class="text-sm text-medium-text">Foundational First Step</p>
+                                </div>
+                                <div class="policy-card bg-white p-6 rounded-2xl shadow-md cursor-pointer" data-modal-type="policy" data-id="samagra">
+                                    <i class="fa-solid fa-sitemap text-4xl text-green-500 mb-2"></i>
+                                    <h3 class="font-bold text-lg">Samagra Shiksha</h3>
+                                    <p class="text-sm text-medium-text">The Continuous Path</p>
+                                </div>
+                                <div class="policy-card bg-white p-6 rounded-2xl shadow-md cursor-pointer" data-modal-type="policy" data-id="evidya">
+                                    <i class="fa-solid fa-laptop text-4xl text-blue-500 mb-2"></i>
+                                    <h3 class="font-bold text-lg">PM eVIDYA</h3>
+                                    <p class="text-sm text-medium-text">The Digital Bridge</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            
+            <!-- SECTION REDESIGNED: Fractured Foundations -->
+            <section id="fault-lines" class="slide-section bg-gray-900 text-gray-200">
+                <div class="container mx-auto reveal text-center">
+                    <h2 class="text-4xl md:text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-red-500 mb-6">Fractured Foundations: Inequality in Indian Education</h2>
+                    <p class="text-lg text-gray-300 mb-12 max-w-4xl mx-auto">Beneath the national averages lie deep and persistent divides that determine educational destinies. Where a child is born, their gender, and their location create vastly different realities.</p>
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <!-- Card 1: Inter-State Disparity -->
+                        <div class="bg-white/5 backdrop-blur-xl border border-white/10 p-8 rounded-2xl text-center flex flex-col">
+                            <i class="fa-solid fa-map-location-dot text-4xl text-red-400 mb-4 mx-auto"></i>
+                            <h3 class="text-2xl font-bold text-white mb-3">Inter-State Disparities</h3>
+                            <p class="text-gray-400 text-base mb-6 flex-grow">A child's access to quality education is a lottery dependent on their birth state.</p>
+                            <div class="flex justify-around items-center w-full">
+                                <div>
+                                    <p class="text-5xl font-extrabold text-green-400">71</p>
+                                    <p class="text-sm font-medium text-gray-300">Kerala (Top)</p>
+                                </div>
+                                <div class="text-2xl text-gray-500">vs</div>
+                                <div>
+                                    <p class="text-5xl font-extrabold text-red-400">53</p>
+                                    <p class="text-sm font-medium text-gray-300">Jharkhand (Bottom)</p>
+                                </div>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-6">NITI Aayog SDG Score<span class="citation" data-ref-id="8" tabindex="0"><a>[8]</a></span></p>
+                        </div>
+
+                        <!-- Card 2: Gender Disparities -->
+                        <div class="bg-white/5 backdrop-blur-xl border border-white/10 p-8 rounded-2xl text-center flex flex-col">
+                            <i class="fa-solid fa-venus-mars text-4xl text-blue-400 mb-4 mx-auto"></i>
+                            <h3 class="text-2xl font-bold text-white mb-3">Gender Disparities</h3>
+                            <p class="text-gray-400 text-base mb-6 flex-grow">While India has achieved near gender parity in elementary education enrollment, significant challenges persist in higher education completion and learning outcomes for girls, particularly in specific regions.</p>
+                            <div class="mt-auto bg-white/10 p-4 rounded-lg text-center">
+                                <p class="text-xl font-extrabold text-blue-400">Access vs. Attainment</p>
+                                <p class="text-sm text-gray-300">Enrollment is high, but quality and completion remain critical challenges for girls.</p>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-6">Source: UNESCO Global Education Monitoring Report<span class="citation" data-ref-id="5" tabindex="0"><a>[5]</a></span></p>
+                        </div>
+
+                        <!-- Card 3: Teacher Quality Gaps -->
+                        <div class="bg-white/5 backdrop-blur-xl border border-white/10 p-8 rounded-2xl text-center flex flex-col">
+                            <i class="fa-solid fa-person-chalkboard text-4xl text-yellow-400 mb-4 mx-auto"></i>
+                            <h3 class="text-2xl font-bold text-white mb-3">Teacher Quality Gaps</h3>
+                            <p class="text-gray-400 text-base mb-6 flex-grow">The number of students per teacher varies wildly, directly impacting learning quality across states.</p>
+                            <div class="flex justify-around items-end w-full">
+                                <div>
+                                    <p class="stat-label">Bihar (High PTR)</p>
+                                    <p class="text-5xl font-extrabold text-yellow-400">36:1</p>
+                                </div>
+                                <div>
+                                    <p class="stat-label">National Average</p>
+                                    <p class="text-5xl font-extrabold text-blue-400">26.5:1</p>
+                                </div>
+                                <div>
+                                    <p class="stat-label">Kerala (Low PTR)</p>
+                                    <p class="text-5xl font-extrabold text-green-400">17:1</p>
+                                </div>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-6">Source: UDISE+ 2023-24 Data<span class="citation" data-ref-id="9" tabindex="0"><a>[9]</a></span></p>
+                        </div>
+
+                        <!-- Card 4: Rural-Urban Divide -->
+                        <div class="bg-white/5 backdrop-blur-xl border border-white/10 p-8 rounded-2xl text-center flex flex-col">
+                            <i class="fa-solid fa-house-chimney-crack text-4xl text-orange-400 mb-4 mx-auto"></i>
+                            <h3 class="text-2xl font-bold text-white mb-3">Rural-Urban Learning Gap</h3>
+                            <p class="text-gray-400 text-base mb-6 flex-grow">The learning crisis is most acute in rural India, where foundational skills are alarmingly low.</p>
+                            <div class="flex justify-center items-center w-full gap-4">
+                                <p class="text-5xl font-extrabold text-orange-400">77%</p>
+                                <p class="text-lg text-left text-gray-300 max-w-xs">Of rural Class III students cannot read a simple Class II text, indicating a systemic failure in foundational learning.<span class="citation" data-ref-id="23" tabindex="0"><a>[23]</a></span></p>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-6">ASER 'Foundational Learning' Report</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            
+            
+            <!-- SECTION REDESIGNED: A Nation Divided -->
+            <section id="market-response" class="slide-section relative overflow-hidden">
+                <div class="absolute inset-0 flex">
+                    <div class="w-1/2 bg-white"></div> <!-- Left half: Shadow Education -->
+                    <div class="w-1/2 bg-white"></div> <!-- Right half: EdTech -->
+                </div>
+                <div class="container mx-auto reveal relative z-10 h-full flex flex-col justify-center">
+                    <h2 class="text-4xl md:text-6xl font-bold mb-12 text-center text-gray-900">A Nation Divided: The Two-Tiered System</h2>
+                    <div class="grid lg:grid-cols-2 gap-8 items-stretch">
+                        <!-- Left Side: Shadow Education -->
+                        <div class="shadow-edu-card text-white p-8 rounded-2xl border border-white/20 flex flex-col justify-between">
+                            <i class="fa-solid fa-person-chalkboard text-4xl mb-4 opacity-70"></i>
+                            <h3 class="font-bold text-3xl mb-4">'Shadow Education' Economy</h3>
+                            <p class="mb-6 flex-grow opacity-90 text-lg">A perceived failure of the public system has fueled a massive private coaching industry, shifting the financial burden onto families.</p>
+                            <div class="mt-auto bg-white/10 p-4 rounded-lg text-center">
+                                <p class="text-6xl font-extrabold">1 in 3</p>
+                                <p class="text-lg font-medium">school students in India now takes private coaching.<span class="citation" data-ref-id="12" tabindex="0"><a>[12]</a></span></p>
+                            </div>
+                        </div>
+                        <!-- Right Side: EdTech -->
+                        <div class="edtech-card text-gray-900 p-8 rounded-2xl border border-gray-300 flex flex-col justify-between">
+                            <i class="fa-solid fa-rocket text-4xl mb-4 opacity-70 text-blue-600"></i>
+                            <h3 class="font-bold text-3xl mb-4">The EdTech Boom & Bust</h3>
+                            <p class="mb-6 flex-grow opacity-90 text-lg">"EdTech 1.0" was a cautionary tale: technology without <span class="keyword-interactive text-blue-600 border-blue-600/50" role="button" data-definition="The theory and practice of teaching. A focus on pedagogy means prioritizing effective instructional methods over purely technological approaches.">pedagogy</span> is not the answer. "EdTech 2.0" is now emerging with a focus on blended, outcome-driven learning that complements, rather than replaces, the teacher.<span class="citation" data-ref-id="13" tabindex="0"><a>[13]</a></span></p>
+                            <div class="mt-auto bg-gray-100 p-4 rounded-lg text-center">
+                                <p class="text-6xl font-extrabold">EdTech 2.0</p>
+                                <p class="text-lg font-medium">A new era of blended, teacher-supported learning.<span class="citation" data-ref-id="13" tabindex="0"><a>[13]</a></span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div id="part3">
+                
+                <section id="indian-innovations" class="slide-section bg-light-bg">
+                    <div class="container mx-auto text-center reveal">
+                        <h2 class="text-4xl md:text-6xl font-bold text-[var(--sdg-blue)] mb-12"><span class="indian-flag-marker">Indian Innovations: Sparks of Excellence</span></h2>
+                        <div id="indian-innovations-grid" class="grid md:grid-cols-3 gap-8"></div>
+                    </div>
+                </section>
+                <section id="environment-nexus" class="slide-section relative overflow-hidden">
+                    <video class="absolute inset-0 w-full h-full object-cover z-0" autoplay loop muted playsinline>
+                        <source src="images/environment-education.mp4" type="video/mp4">
+                    </video>
+                    <div class="absolute inset-0 bg-black/70 z-10"></div>
+                    <div class="container mx-auto reveal relative z-20 text-center text-white">
+                        <h2 class="text-4xl md:text-6xl font-bold mb-12">The Environment-Education Nexus</h2>
+                        <p class="text-lg text-gray-200 mb-12 max-w-4xl mx-auto">Education is not just impacted by environmental changes; it is also a powerful tool for addressing them. This nexus highlights how education can both suffer from and provide solutions to our planet's challenges.</p>
+                        <div class="grid md:grid-cols-3 gap-8">
+                            <div class="bg-white/10 backdrop-blur-sm p-8 rounded-2xl shadow-lg flex flex-col items-center text-center border border-white/20">
+                                <i class="fa-solid fa-seedling text-6xl text-green-400 mb-4"></i>
+                                <h3 class="text-2xl font-bold mb-3">Education for Sustainable Development</h3>
+                                <p class="text-gray-300 flex-grow">Target 4.7 frames education as the primary tool for creating climate-literate citizens who can drive sustainable policy.<span class="citation" data-ref-id="3" tabindex="0"><a>[3]</a></span></p>
+                            </div>
+                            <div class="bg-white/10 backdrop-blur-sm p-8 rounded-2xl shadow-lg flex flex-col items-center text-center border border-white/20">
+                                <i class="fa-solid fa-person-dress text-6xl text-pink-400 mb-4"></i>
+                                <h3 class="text-2xl font-bold mb-3">Girls' Education as a Climate Solution</h3>
+                                <p class="text-gray-300 flex-grow">Leading research ranks girls' education and family planning as one of the most impactful long-term climate solutions.<span class="citation" data-ref-id="14" tabindex="0"><a>[14]</a></span></p>
+                            </div>
+                            <div class="bg-white/10 backdrop-blur-sm p-8 rounded-2xl shadow-lg flex flex-col items-center text-center border border-white/20">
+                                <i class="fa-solid fa-house-flood-water text-6xl text-blue-400 mb-4"></i>
+                                <h3 class="text-2xl font-bold mb-3">Climate Disruption</h3>
+                                <p class="text-gray-300 flex-grow">Climate events like floods and heatwaves are increasingly disrupting schooling, making resilient infrastructure a key adaptation strategy.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+        </div>
+
+        <div id="part4">
+            <section id="imperatives" class="slide-section bg-light-bg">
+                <div class="container mx-auto reveal">
+                    <h2 class="text-4xl md:text-6xl font-bold text-[var(--sdg-blue)] mb-12 text-center">A Roadmap for Resilience</h2>
+                    <div class="grid md:grid-cols-3 gap-8 text-left">
+                        <div class="bg-white p-8 rounded-2xl">
+                            <p class="text-5xl font-black text-gray-200 mb-4">01</p>
+                            <h3 class="text-2xl font-bold mb-3">Accelerate Foundational Learning</h3>
+                            <p class="text-medium-text">Systematically scale evidence-based approaches like structured pedagogy and Teaching at the Right Level (TaRL), as envisioned in the NIPUN Bharat Mission.<span class="citation" data-ref-id="15" tabindex="0"><a>[15]</a></span></p>
+                        </div>
+                        <div class="bg-white p-8 rounded-2xl">
+                            <p class="text-5xl font-black text-gray-200 mb-4">02</p>
+                            <h3 class="text-2xl font-bold mb-3">Invest in Teachers & Data Systems</h3>
+                            <p class="text-medium-text">Reform teacher training following Finland's model of professional excellence and build robust annual learning assessments to enable targeted interventions.<span class="citation" data-ref-id="16" tabindex="0"><a>[16]</a></span></p>
+                        </div>
+                        <div class="bg-white p-8 rounded-2xl">
+                            <p class="text-5xl font-black text-gray-200 mb-4">03</p>
+                            <h3 class="text-2xl font-bold mb-3">Ensure Equity & Sustainable Financing</h3>
+                            <p class="text-medium-text">Bridge the digital divide with equitable access and increase education expenditure toward the NEP 2020 goal of 6% of GDP.<span class="citation" data-ref-id="17" tabindex="0"><a>[17]</a></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- NEW SECTION: SDG 4 and Peace -->
+            <section id="sdg4-peace" class="slide-section bg-gradient-to-br from-blue-100 to-purple-100 relative overflow-hidden">
+                <div class="absolute inset-0 z-0 opacity-30" style="background-image: url('https://www.transparenttextures.com/patterns/cubes.png');"></div>
+                <div class="container mx-auto reveal relative z-10 text-center">
+                    <h2 class="text-5xl md:text-7xl font-bold text-purple-800 mb-8 drop-shadow-lg">SDG 4: Architecting Peace</h2>
+                    <p class="text-xl md:text-2xl text-gray-700 max-w-4xl mx-auto mb-12 leading-relaxed">
+                        Quality Education (SDG 4) is not merely an academic pursuit; it is the foundational pillar for building lasting peace. It transforms societies from the absence of direct violence (Negative Peace) to the active presence of justice, equity, and cooperation (Positive Peace).<span class="citation" data-ref-id="1" tabindex="0"><a>[UN Sources]</a></span>
+                    </p>
+
+                    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mt-16">
+                        <!-- Matter -->
+                        <div class="bg-white p-8 rounded-3xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border-b-4 border-blue-500">
+                            <i class="fa-solid fa-cube text-5xl text-blue-600 mb-6"></i>
+                            <h3 class="text-2xl font-bold text-gray-800 mb-4">Matter: Physical & Economic Security</h3>
+                            <p class="text-gray-600 leading-relaxed">SDG 4.a ensures safe learning environments, directly addressing physical security. Synergies with SDG 1 (No Poverty) and SDG 8 (Decent Work) reduce material deprivation, dismantling root causes of conflict.<span class="citation" data-ref-id="11" tabindex="0"><a>[Research Papers]</a></span></p>
+                        </div>
+                        <!-- Mind -->
+                        <div class="bg-white p-8 rounded-3xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border-b-4 border-green-500">
+                            <i class="fa-solid fa-brain text-5xl text-green-600 mb-6"></i>
+                            <h3 class="text-2xl font-bold text-gray-800 mb-4">Mind: Critical Thinking & Empathy</h3>
+                            <p class="text-gray-600 leading-relaxed">Target 4.7 promotes Peace Education, cultivating socio-emotional competencies, critical analysis, and conflict resolution skills. It rewires the brain for empathy and less reactivity to stress.<span class="citation" data-ref-id="57" tabindex="0"><a>[Regarded Highly Sources]</a></span></p>
+                        </div>
+                        <!-- Consciousness -->
+                        <div class="bg-white p-8 rounded-3xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border-b-4 border-orange-500">
+                            <i class="fa-solid fa-globe-americas text-5xl text-orange-600 mb-6"></i>
+                            <h3 class="text-2xl font-bold text-gray-800 mb-4">Consciousness: Global Citizenship</h3>
+                            <p class="text-gray-600 leading-relaxed">SDG 4.7 fosters Global Citizenship Education, expanding "perspective consciousness" to understand interconnectedness, countering "us vs. them" mentalities.<span class="citation" data-ref-id="65" tabindex="0"><a>[UN Sources]</a></span></p>
+                        </div>
+                        <!-- Spirit -->
+                        <div class="bg-white p-8 rounded-3xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border-b-4 border-pink-500">
+                            <i class="fa-solid fa-dove text-5xl text-pink-600 mb-6"></i>
+                            <h3 class="text-2xl font-bold text-gray-800 mb-4">Spirit: Shared Universal Values</h3>
+                            <p class="text-gray-600 leading-relaxed">The holistic vision of SDG 4 aims to mainstream values of non-violence, justice, and human rights, creating a collective ethos—a true Culture of Peace.<span class="citation" data-ref-id="10" tabindex="0"><a>[UN Sources]</a></span></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- NEW SECTION: Sharvari's and Suyash's Opinion -->
+            <section id="opinions" class="slide-section bg-gray-900 text-white relative overflow-hidden">
+                <div class="absolute inset-0 z-0 opacity-20" style="background-image: url('https://www.transparenttextures.com/patterns/diagmonds.png');"></div>
+                <div class="container mx-auto reveal relative z-10 text-center">
+                    <h2 class="text-5xl md:text-7xl font-bold text-white mb-12 drop-shadow-lg">Our Perspectives on Peace</h2>
+                    <div class="grid lg:grid-cols-2 gap-12 items-stretch">
+                        <!-- Sharvari's Opinion Card -->
+                        <div class="opinion-card sharvari-card bg-pink-100 text-pink-900 p-8 rounded-3xl shadow-2xl relative overflow-hidden transform transition-all duration-700 ease-out-back opacity-0 scale-90" data-animate="sharvari">
+                            <div class="absolute top-0 left-0 w-32 h-32 bg-pink-200 rounded-full opacity-50 -translate-x-1/2 -translate-y-1/2"></div>
+                            <div class="absolute bottom-0 right-0 w-24 h-24 bg-pink-300 rounded-full opacity-50 translate-x-1/2 translate-y-1/2"></div>
+                            <i class="fa-solid fa-spa text-6xl text-pink-500 mb-6 animate-pulse-slow"></i>
+                            <h3 class="text-4xl font-bold mb-4 font-amethysta">Sharvari's Perspective</h3>
+                            <p class="text-lg leading-relaxed font-inter">
+                                "For me, peace is not just the silence after a storm, but the conscious cultivation of a garden. It begins in the <strong>Mind</strong> with socio-emotional skills like empathy and compassion. SDG 4 gives us the tools to plant these seeds in every child. It's about fostering a <strong>Spirit</strong> of shared humanity, a 'Culture of Peace' where we build bridges of understanding, not walls. True peace is a 'Positive Peace', a living, breathing ecosystem of justice, equity, and interconnectedness that we must nurture together."<span class="citation" data-ref-id="P1" tabindex="0"><a>[PDF]</a></span>
+                            </p>
+                            <div class="absolute bottom-4 left-4 text-pink-400 text-sm">
+                                <i class="fa-solid fa-spa"></i> Nurturing Growth & Harmony
+                            </div>
+                        </div>
+
+                        <!-- Suyash's Opinion Card -->
+                        <div class="opinion-card suyash-card bg-blue-900 text-blue-100 p-8 rounded-3xl shadow-2xl relative overflow-hidden transform transition-all duration-700 ease-out-back opacity-0 scale-90" data-animate="suyash">
+                            <div class="absolute top-0 right-0 w-32 h-32 bg-blue-800 rounded-full opacity-50 translate-x-1/2 -translate-y-1/2"></div>
+                            <div class="absolute bottom-0 left-0 w-24 h-24 bg-blue-700 rounded-full opacity-50 -translate-x-1/2 translate-y-1/2"></div>
+                            <i class="fa-solid fa-shield-alt text-6xl text-blue-400 mb-6 animate-fade-in-up"></i>
+                            <h3 class="text-4xl font-bold mb-4 font-caesar-dressing">Suyash's Perspective</h3>
+                            <p class="text-lg leading-relaxed font-inter">
+                                "Peace requires a strong foundation. Before we can have 'Positive Peace', we must establish 'Negative Peace'—the absence of violence. This is the <strong>Matter</strong> aspect: SDG 4.a, ensuring safe schools, is non-negotiable. But it's more than that. We must use the <strong>Mind</strong>—the critical thinking skills from SDG 4.7—to deconstruct propaganda and dismantle the 'structural violence'. Education must be a hammer to break down the systems of inequality and a blueprint to build a just and resilient society. Peace is not passive; it is architected with strength and resolve."<span class="citation" data-ref-id="P3" tabindex="0"><a>[PDF]</a></span>
+                            </p>
+                            <div class="absolute top-4 right-4 text-blue-400 text-sm">
+                                <i class="fa-solid fa-shield-alt"></i> Building Strength & Resilience
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+
+            
+
+            <section id="conclusion" class="slide-section bg-gray-900 text-white min-h-[50vh]">
+                    <div class="container mx-auto text-center reveal">
+                        <h2 class="text-4xl md:text-5xl font-bold mb-6">The quality of a nation is forged in its classrooms.</h2>
+                        <p class="text-lg text-gray-300 max-w-4xl mx-auto">Achieving SDG 4 is not merely about education; it is about whether India's greatest asset—its youth—becomes a <span class="keyword-interactive text-white border-white/50" role="button" data-definition="The potential for accelerated economic growth that can result from a decline in a country's birth and death rates and the subsequent change in the age structure of the population, with a larger proportion of working-age people.">demographic dividend</span> or a demographic disaster. The choice is made today.</p>
+                </div>
+            </section>
+        </div>
+    </main>
+    
+    <button id="ref-toggle-btn" aria-label="Toggle References Sidebar">
+        <i class="fa-solid fa-book"></i>
+    </button>
+    <div id="ref-sidebar" role="complementary">
+        <div id="ref-sidebar-header">
+            <h2>References</h2>
+            <button id="ref-sidebar-close-btn" aria-label="Close References Sidebar">&times;</button>
+        </div>
+        <ul id="ref-list"></ul>
+    </div>
+
+    <div id="content-modal-backdrop" class="popup-backdrop">
+        <div id="content-modal" class="popup-modal" role="dialog" aria-modal="true">
+                <button class="popup-close-btn" aria-label="Close modal">&times;</button>
+                <div id="content-modal-header"></div>
+                <div id="content-modal-body"></div>
+                <div id="content-modal-footer"></div>
+        </div>
+    </div>
+    
+    <div id="explainer-popover"></div>
+    
+    <script>
+    /**
+     * =================================================================
+     * SDG 4: ANNOTATED DIGITAL NARRATIVE SCRIPT
+     * =================================================================
+     */
+    (() => {
+        // --- 1. DATA STORE (VERIFIED & UPDATED) --- 
+        const APP_DATA = {
+            references: {
+                '1': { text: "United Nations Department of Economic and Social Affairs. (2024). 'The 2030 Agenda for Sustainable Development'.", url: "https://sdgs.un.org/goals" },
+                '2': { text: "United Nations. 'Goal 4: Ensure inclusive and equitable quality education...'.", url: "https://www.un.org/sustainabledevelopment/education/" },
+                '3': { text: "Our World in Data. (2023). 'Ensure inclusive and quality education for all'.", url: "https://ourworldindata.org/sdgs/quality-education" },
+                '4': { text: "UNESCO. (2024). 'New data reveals 251 million children and youth are out of school worldwide'.", url: "https://www.unesco.org/en/articles/new-data-reveals-251-million-children-and-youth-are-out-school-worldwide" },
+                '5': { text: "UNESCO. (2023). 'Global Education Monitoring Report 2023'.", url: "https://www.unesco.org/gem-report/" },
+                '6': { text: "World Bank. (2024). 'Learning Poverty'. Brief, updated regularly. Sub-Saharan Africa data.", url: "https://www.worldbank.org/en/topic/education/brief/learning-poverty" },
+                '7': { text: "UNESCO, UNICEF, World Bank. (2021). 'The State of the Global Education Crisis: A Path to Recovery'. Report.", url: "https://www.worldbank.org/en/topic/education/publication/the-state-of-the-global-education-crisis-a-path-to-recovery" },
+                '8': { text: "NITI Aayog. (2024). 'SDG India Index & Dashboard 2023-24'.", url: "https://www.niti.gov.in/" },
+                '9': { text: "Ministry of Education. (2025). 'UDISE+ 2023-24: School Education in India'. Government of India.", url: "https://udiseplus.gov.in/" },
+                '10': { text: "Press Information Bureau. (2024). Release of SDG India Index 2023-24.", url: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2032857" },
+                '11': { text: "UNESCO. (2020). 'COVID-19 Education Response'.", url: "https://www.unesco.org/en/covid-19/education-response" },
+                '12': { text: "World Bank. (2021). 'EdTech and COVID-19: Challenges and Opportunities'.", url: "https://www.worldbank.org/en/topic/edutech" },
+                '13': { text: "SCIRP. (2020). 'Impact of COVID-19 on Education: A Review'.", url: "https://www.scirp.org/journal/paperinformation?paperid=103646" },
+                '14': { text: "Population Education. (2021). 'The Impact of COVID-19 on SDG 4: Quality Education for All'.", url: "https://populationeducation.org/the-impact-of-covid-19-on-sdg-4-quality-education-for-all/" },
+                '15': { text: "World Bank. (2022). 'SDG Atlas 2022: Goal 4 Quality Education'.", url: "https://datatopics.worldbank.org/sdgatlas/goal-4-quality-education/" },
+                '16': { text: "UNESCO. (2021). 'Learning losses from COVID-19 school closures could impoverish a whole generation'.", url: "https://www.unesco.org/en/articles/learning-losses-covid-19-school-closures-could-impoverish-whole-generation" },
+                '17': { text: "Action Education. (2020). 'COVID-19: Losses are heavy with children who can't be learned'.", url: "https://action-education.org/en/covid-19-losses-are-heavy-with-children-who-cant-be-learned/" },
+                '18': { text: "Development Education Review. (2021). 'Left Behind: Migrant Children, SDG 4, and Pandemic Recovery'.", url: "https://www.developmenteducationreview.com/issue/issue-38/left-behind-migrant-children-sdg-4-and-pandemic-recovery" },
+                '19': { text: "United Nations. (2020). 'Policy Brief: Education During COVID-19 and Beyond'.", url: "https://www.un.org/sustainabledevelopment/education/" },
+                '20': { text: "UNStats. (2021). 'The Sustainable Development Goals Report 2021'.", url: "https://unstats.un.org/sdgs/report/2021/goal-04/" },
+                '21': { text: "WHO, World Bank, et al. (2025). 'Tracking SDG 7: The Energy Progress Report 2025'.", url: "https://www.who.int/news-room/events/detail/2025/06/25/default-calendar/launch--tracking-sdg-7--the-energy-progress-report-2025" },
+                '22': { text: "United Nations. (2025). 'Sustainable Development Goals have improved millions of lives'.", url: "https://www.un.org/en/desa/sustainable-development-goals-have-improved-millions-lives-over-past-decade-progress-remains" },
+                '23': { text: "ASER Centre. (2024). 'Annual Status of Education Report (ASER) 2024: Foundational Learning Outcomes'.", url: "https://www.asercentre.org/" },
+                '24': { text: "PIB Delhi. (2024). 'India Accelerates Progress towards the SDGs Despite Global Headwinds'.", url: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2032857" },
+                '25': { text: "ASER Centre. (2023). 'Annual Status of Education Report (ASER) 2023: Beyond Basics'.", url: "https://www.asercentre.org/" },
+                '26': { text: "World Bank. (2022). India Learning Poverty Brief.", url: "https://documents1.worldbank.org/curated/en/099090524113131044/pdf/P179209-8dbd998a-95f1-4709-9001-7c6f4b92d182.pdf" },
+                '27': { text: "The Hindu. (2022). 'Post-COVID-19, learning process for children should be accelerated, says World Bank’s Global Director for Education'.", url: "https://www.thehindu.com/opinion/interview/post-covid-19-learning-process-for-children-should-be-accelerated-says-world-banks-global-director-for-education/article65308623.ece" },
+                '28': { text: "OECD. (2023). PISA 2022 Results. Organisation for Economic Co-operation and Development.", url: "https://www.oecd.org/pisa/PISA-2022-Results-in-focus.pdf" },
+                '29': { text: "OECD. (2023). PISA 2022 Results. Organisation for Economic Co-operation and Development.", url: "https://www.oecd.org/pisa/PISA-2022-Results-in-focus.pdf" }
+            },
+            sdg4Targets: [
+                { id: '4.1', title: 'Universal Primary & Secondary', icon: 'fa-solid fa-school', color: 'text-blue-500' }, { id: '4.2', title: 'Early Childhood', icon: 'fa-solid fa-cubes-stacked', color: 'text-green-500' },
+                { id: '4.3', title: 'TVET & Tertiary', icon: 'fa-solid fa-user-graduate', color: 'text-indigo-500' }, { id: '4.4', title: 'Skills for Work', icon: 'fa-solid fa-screwdriver-wrench', color: 'text-yellow-500' },
+                { id: '4.5', title: 'Gender Equality & Inclusion', icon: 'fa-solid fa-venus-mars', color: 'text-pink-500' }, { id: '4.6', title: 'Youth Literacy', icon: 'fa-solid fa-book-open', color: 'text-orange-500' },
+                { id: '4.7', title: 'Global Citizenship', icon: 'fa-solid fa-globe', color: 'text-teal-500' }, { id: '4.a', title: 'Learning Environments', icon: 'fa-solid fa-shield-halved', color: 'text-red-500' },
+                { id: '4.b', title: 'Scholarships', icon: 'fa-solid fa-award', color: 'text-purple-500' }, { id: '4.c', title: 'Qualified Teachers', icon: 'fa-solid fa-chalkboard-user', color: 'text-cyan-500' }
+            ],
+             sdg4TargetsDetailed: {
+                outcomes: [
+                    { id: '4.1', title: 'Universal Primary & Secondary Education', text: 'This target aims to ensure all children complete free, equitable, and quality primary and secondary education by 2030, with a focus on effective learning outcomes.', indicator_short: 'Completion rate & proficiency', indicators: [{num: '4.1.1', text: 'Proportion of children and young people achieving at least a minimum proficiency level in reading and mathematics.'}, {num: '4.1.2', text: 'Primary, lower secondary, and upper secondary completion rates.'}], key_stats: "Globally, more than half of all children and adolescents are failing to meet minimum proficiency standards. Primary completion rates have risen to 88% and upper secondary to 60% since 2015.", understanding: "The data reveals a classic 'hollow metric' where completion rates (access) are rising, but learning proficiency (quality) is not. This indicates a systemic failure to provide quality education, even to those in school." },
+                    { id: '4.2', title: 'Early Childhood Development', text: 'This target focuses on ensuring all children have access to quality early childhood development and pre-primary education to prepare them for primary school.', indicator_short: 'Developmentally on track', indicators: [{num: '4.2.1', text: 'Proportion of children who are developmentally on track in health, learning, and psychosocial well-being.'}, {num: '4.2.2', text: 'Participation rate in organized learning one year before primary entry.'}], key_stats: "Only about 7 out of 10 children aged three and four meet these milestones. The participation rate in organized learning has stagnated at about 75% globally since 2015.", understanding: "The foundation for all subsequent learning is weak. The stagnation in participation and the low number of children who are developmentally on track point to a crisis at the very beginning of the education pipeline." },
+                    { id: '4.3', title: 'TVET & Tertiary Education', text: 'The goal here is to ensure equal access for all adults to affordable and quality post-secondary education, including university and vocational training.', indicator_short: 'Participation in post-secondary', indicators: [{num: '4.3.1', text: 'Participation rate of youth and adults in formal and non-formal education and training.'}], key_stats: "Globally, roughly one-sixth of individuals aged 15-64 participated in such programs recently.", understanding: "Access to higher and vocational education remains a major challenge, particularly for adults. This limits the potential for upskilling and reskilling the workforce." },
+                    { id: '4.4', title: 'Skills for Work', text: 'This target aims to substantially increase the number of youth and adults with relevant skills for employment and entrepreneurship.', indicator_short: 'Youth with relevant skills', indicators: [{num: '4.4.1', text: 'Proportion of youth and adults with information and communications technology (ICT) skills.'}], key_stats: "A 2022 report found that nearly three-quarters of young people aged 15 to 24 in 92 countries are not on track to acquire the skills needed for employment.", understanding: "The data indicates a massive global skills crisis. The education system is not providing young people with the skills they need to get jobs, which has profound implications for economic growth and social stability." },
+                    { id: '4.5', title: 'Gender Equality & Inclusion', text: 'The mandate is to eliminate gender disparities and ensure equal access for all vulnerable populations, such as people with disabilities and indigenous peoples.', indicator_short: 'Parity across all indicators', indicators: [{num: '4.5.1', text: 'Parity indices to measure progress across all education indicators.'}], key_stats: "While most regions have achieved gender parity in primary and secondary enrollment, disparities persist in completion and learning outcomes.", understanding: "Parity in enrollment is another 'hollow metric' if it does not translate to parity in learning outcomes and completion. This target requires a focus on the most marginalized to ensure that no one is left behind." },
+                    { id: '4.6', title: 'Youth & Adult Literacy', text: 'This target seeks to ensure that all youth and a substantial proportion of adults achieve literacy and numeracy.', indicator_short: 'Youth and adult literacy rates', indicators: [{num: '4.6.1', text: 'Youth and adult literacy rates.'}], key_stats: "Between 2015 and 2022, the global adult literacy rate improved by less than two percentage points. At current trends, 20% of young people and 30% of adults will still be unable to read by 2030.", understanding: "The slow progress on literacy is a major impediment to achieving all other SDG 4 targets. Without foundational literacy, it is impossible to acquire other skills or participate fully in society." },
+                    { id: '4.7', title: 'Sustainable Development & Global Citizenship', text: 'This goal is to ensure all learners acquire the knowledge and skills to promote sustainable development and global citizenship.', indicator_short: 'ESD & GCED in policies', indicators: [{num: '4.7.1', text: 'Extent to which these concepts are integrated into national policies, curricula, and teacher education.'}], key_stats: "Data on this target is limited, but it is a key area of focus for UNESCO.", understanding: "This is the philosophical heart of SDG 4, but it is also the most difficult to measure and implement. Without a focus on values and attitudes, the other targets are just about skills and knowledge, not about creating a better world." }
+                ],
+                implementation: [
+                    { id: '4.a', title: 'Effective Learning Environments', text: 'This target is about building and upgrading safe, inclusive, and effective learning facilities.', indicator_short: 'Schools with basic services', indicators: [{num: '4.a.1', text: 'Proportion of schools with basic services like electricity, drinking water, and sanitation facilities.'}], key_stats: "Over one-fifth of primary schools worldwide lack access to these basic services.", understanding: "A safe and healthy learning environment is a prerequisite for learning. The lack of basic services is a major barrier to quality education, particularly for girls." },
+                    { id: '4.b', title: 'Scholarships', text: 'The goal is to substantially expand the number of scholarships for students from developing countries for higher education.', indicator_short: 'ODA for scholarships', indicators: [{num: '4.b.1', text: 'Volume of Official Development Assistance (ODA) for scholarships.'}], key_stats: "This funding reached $4.6 billion in 2022, but its effectiveness is difficult to measure due to concerns over 'brain drain,' as there is no metric to track if the talent returns to their home countries.", understanding: "Scholarships are another potential 'hollow metric.' The volume of aid is a poor indicator of success if the investment does not translate into capacity building in the home country." },
+                    { id: '4.c', title: 'Teachers and Educators', text: 'This target aims to substantially increase the supply of qualified teachers.', indicator_short: 'Qualified teachers', indicators: [{num: '4.c.1', text: 'Proportion of teachers with the minimum required qualifications.'}], key_stats: "The world needs an additional 44 million teachers by 2030, with a particularly acute shortage of 15 million in Sub-Saharan Africa alone.", understanding: "The teacher shortage is the single biggest threat to achieving SDG 4. Without a qualified teacher in every classroom, all other investments in education will be ineffective." }
+                ]
+            },
+            policies: [
+                { id: 'nep', title: 'NEP 2020', short_text: 'The foundational reform providing the strategic vision for Indian education.', icon: 'fa-solid fa-landmark', refId: '17',
+                  details: 'The National Education Policy 2020 is India\'s most comprehensive education reform. Its key objectives are to make education more holistic, flexible, and multidisciplinary, aligned with 21st-century needs. It emphasizes foundational literacy and numeracy (through NIPUN Bharat), curricular reforms (like the 5+3+3+4 structure), and integrating vocational education.' },
+                { id: 'samagra', title: 'Samagra Shiksha', short_text: 'Flagship integrated scheme for school education, from pre-primary to Class XII.', icon: 'fa-solid fa-sitemap', refId: '9',
+                  details: 'Samagra Shiksha is an overarching program that subsumed three previous schemes. Its main goal is to treat school education holistically from pre-school to senior secondary levels. Key components include strengthening infrastructure, providing digital initiatives, ensuring gender-sensitive facilities (like girls\' toilets), and supporting teacher training.' },
+                { id: 'nipun', title: 'NIPUN Bharat', short_text: 'Mission to achieve universal Foundational Literacy & Numeracy by 2026-27.', icon: 'fa-solid fa-book-reader', refId: '15',
+                  details: 'Launched in response to the learning crisis, the NIPUN Bharat mission has a single, urgent goal: ensure every child in India attains foundational literacy and numeracy (FLN) by the end of Grade 3. It uses teacher training, development of learning materials, and student assessments to achieve this.' },
+                { id: 'evidya', title: 'PM eVIDYA', short_text: 'Comprehensive digital education initiative using online platforms, TV, and radio.', icon: 'fa-solid fa-laptop', refId: '17',
+                  details: 'PM eVIDYA was launched to unify all efforts related to digital and online education. Its core is a multi-modal approach: DIKSHA for online content, SWAYAM for courses, and dedicated TV and radio channels to reach students with limited internet access. This ensures a wider, more equitable distribution of digital learning resources.' }
+            ],
+            globalInnovations: [
+                { title: "Kenya (Tusome)", text: "Used <strong>structured pedagogy and teacher coaching</strong> to dramatically reduce the share of Grade 2 non-readers from 38% to 12.", details: "The Tusome program provided teachers with highly structured lesson plans and continuous coaching, leading to one of the most significant large-scale learning gains documented in recent history.", refId: '5', image: 'images/Flag_of_Kenya.svg',
+                  stats: {
+                      type: "non-readers",
+                      before: "38%",
+                      after: "12%",
+                      grade: "Grade 2"
+                  }
+                },
+                { title: "Vietnam", text: "Achieves <strong>strong, equitable learning outcomes</strong> that outperform wealthier nations through a focused curriculum and professional teachers.", details: "Vietnam's PISA scores in science and math are comparable to those of OECD countries, despite having a fraction of the GDP per capita. This is attributed to a coherent curriculum, high social standing for teachers, and strong state commitment to education.", refId: '3', image: 'images/Flag_of_Vietnam.svg',
+                  stats: {
+                      type: "pisa",
+                      year: 2022,
+                      math: { score: 469, oecd_avg: 472 },
+                      reading: { score: 462, oecd_avg: 476 },
+                      science: { score: 472, oecd_avg: 485 }
+                  }
+                },
+                { title: "Finland", text: "A world-renowned model built on <strong>rigorous teacher education and professional autonomy</strong>, making teaching a highly prestigious and effective profession.", details: "All Finnish teachers must complete a research-based Master's degree. The system operates on a principle of trust, giving teachers significant autonomy over curriculum and assessment without standardized testing pressures, leading to consistently high performance.", refId: '16', image: 'images/Flag_of_Finland.svg',
+                  stats: {
+                      type: "pisa",
+                      year: 2022,
+                      math: { score: 484, oecd_avg: 472 },
+                      reading: { score: 490, oecd_avg: 476 },
+                      science: { score: 511, oecd_avg: 485 }
+                  }
+                }
+            ],
+            indianInnovations: [
+                { title: "Mission Prerna (Uttar Pradesh)", text: "A massive, state-led mission using <strong>data-driven dashboards</strong> to drive foundational learning for millions.", details: "This ambitious program in India's most populous state leveraged technology for real-time monitoring of learning outcomes and provided targeted support to low-performing districts, creating a culture of accountability.", refId: '8', image: 'images/mission-prernapng.png' },
+                { title: "DIKSHA Platform", text: "A 'one nation, one digital platform' providing <strong>quality e-content</strong> for all grades, democratizing access to learning resources.", details: "The DIKSHA platform has hosted over 5.58 crore learning sessions and offers resources in 36 languages. It was instrumental during the COVID-19 pandemic for ensuring learning continuity and is now a core part of India's digital education infrastructure.", refId: '17', image: 'images/diksha.png' },
+                { title: "Teaching at the Right Level (TaRL)", text: "A globally recognized, Indian-born innovation that groups children by <strong>learning level rather than age</strong>, proving highly effective.", details: "Developed by the NGO Pratham, TaRL is an evidence-based pedagogical approach that has been scaled up by multiple state governments in India and adapted for use in several African countries, significantly improving basic literacy and numeracy.", refId: '18', image: 'images/TaRL_Logo.jpg' }
+            ],
+            interlinkages: [
+                { sdg: 1, title: 'No Poverty', color: '#E5243B', icon: 'fa-solid fa-hand-holding-dollar', synergy: 'Education increases earning potential and reduces intergenerational poverty; each additional year of schooling can raise income by 8-10%.', tradeoff: 'Short-term opportunity costs of schooling may burden poor families, and quality gaps can perpetuate inequality.' },
+                { sdg: 3, title: 'Good Health', color: '#4C9F38', icon: 'fa-solid fa-heart-pulse', synergy: 'Education improves health knowledge and preventive care. Educated mothers have healthier children and better maternal health outcomes.', tradeoff: 'Resource competition between health and education budgets. School-based health programs require additional investment.' },
+                { sdg: 5, title: 'Gender Equality', color: '#FF3A21', icon: 'fa-solid fa-venus-mars', synergy: 'Girls’ education reduces child marriage, increases women\'s empowerment, and improves family welfare outcomes.', tradeoff: 'Traditional social norms may resist girls’ education. Safety concerns in schools can limit access.' },
+                { sdg: 8, title: 'Decent Work', color: '#A21942', icon: 'fa-solid fa-briefcase', synergy: 'Vocational training improves employability and productivity, creating human capital for economic growth.', tradeoff: 'Skills mismatch between education and labor market needs. Automation may reduce demand for certain skills.' },
+                { sdg: 13, title: 'Climate Action', color: '#3F7E44', icon: 'fa-solid fa-leaf', synergy: 'Environmental education promotes sustainable behaviors and climate awareness. Green skills training supports renewable energy transition.', tradeoff: 'School infrastructure can increase energy consumption, and transportation to schools generates emissions.' }
+            ]
+        };
+
+        // --- 2. APPLICATION STATE --- 
+        let chartInstances = {};
+
+        // --- 3. UI MODULE --- 
+        const UI = {
+            contentModal: document.getElementById('content-modal'),
+            contentModalBackdrop: document.getElementById('content-modal-backdrop'),
+            showContentModal(icon, title, content, refId) {
+                this.contentModal.querySelector('#content-modal-header').innerHTML = `<i class="${icon}"></i><h2>${title}</h2>`;
+                this.contentModal.querySelector('#content-modal-body').innerHTML = `<div class="text-medium-text space-y-4">${content}</div>`;
+                const footer = this.contentModal.querySelector('#content-modal-footer');
+                if (refId) {
+                    footer.innerHTML = `<button class="modal-ref-btn" data-ref-id="${refId}"><i class="fa-solid fa-book"></i> View Reference</button>`;
+                } else {
+                    footer.innerHTML = '';
+                }
+                this.contentModalBackdrop.classList.add('visible');
+            },
+            hideContentModal() {
+                this.contentModalBackdrop.classList.remove('visible');
+            },
+
+            // Explainer Popover
+            explainerPopover: document.getElementById('explainer-popover'),
+            showExplainer(target, content) {
+                this.explainerPopover.innerHTML = content;
+                const targetRect = target.getBoundingClientRect();
+                this.explainerPopover.style.top = `${window.scrollY + targetRect.top - this.explainerPopover.offsetHeight - 10}px`;
+                this.explainerPopover.style.left = `${window.scrollX + targetRect.left + (targetRect.width / 2) - (this.explainerPopover.offsetWidth / 2)}px`;
+                this.explainerPopover.classList.add('visible');
+            },
+            hideExplainer() {
+                this.explainerPopover.classList.remove('visible');
+            },
+
+            // References Sidebar
+            refSidebar: document.getElementById('ref-sidebar'),
+            openSidebar() { this.refSidebar.classList.add('open'); },
+            closeSidebar() { this.refSidebar.classList.remove('open'); },
+            highlightReference(refId) {
+                const refElement = document.getElementById(`ref-${refId}`);
+                if (refElement) {
+                    refElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    refElement.classList.add('highlight');
+                    setTimeout(() => refElement.classList.remove('highlight'), 2500);
+                }
+            }
+        };
+
+        // --- 4. CONTENT POPULATION FUNCTIONS --- 
+        const Population = {
+            dotNav() {
+                const nav = document.getElementById('dot-nav');
+                if (!nav) return;
+                const sections = [ { id: 'part1', title: 'Global Context & Foundations' }, { id: 'part2', title: 'India\'s Journey & Challenges' }, { id: 'part3', title: 'Innovations & Nexus' }, { id: 'part4', title: 'The Path Forward' }, { id: 'sdg4-peace', title: 'SDG 4 & Peace' }, { id: 'opinions', title: 'Our Perspectives' } ]; // Added new sections
+                nav.innerHTML = sections.map(sec => `<a href="#${sec.id}" class="dot-link"><span class="tooltip">${sec.title}</span></a>`).join('');
+            },
+            sdgIcons() {
+                const grid = document.getElementById('sdg-grid');
+                if(!grid) return;
+
+                const sdgData = {
+                    1: { title: 'No Poverty', targets: 7, indicators: 14, color: '#E5243B' },
+                    2: { title: 'Zero Hunger', targets: 8, indicators: 14, color: '#DDA63A' },
+                    3: { title: 'Good Health', stat_highlight: '12.7M', stat_description: 'Lives saved from malaria.', stat_citation: '[22]', color: '#4C9F38' }, // Shortened description and citation
+                    4: { title: 'Quality Education', stat_highlight: '88.2%', stat_description: 'Primary completion rate.', stat_citation: '[20]', color: '#C5192D' }, // Shortened description and citation
+                    5: { title: 'Gender Equality', targets: 9, indicators: 14, color: '#FF3A21' },
+                    6: { title: 'Clean Water', targets: 8, indicators: 11, color: '#26BDE2' },
+                    7: { title: 'Clean Energy', stat_highlight: '92%', stat_description: 'Basic electricity access.', stat_citation: '[21]', color: '#FCC30B' }, // Shortened description and citation
+                    8: { title: 'Decent Work', targets: 12, indicators: 17, color: '#A21942' },
+                    9: { title: 'Innovation', targets: 8, indicators: 12, color: '#FD6925' },
+                    10: { title: 'Reduced Inequalities', targets: 10, indicators: 11, color: '#DD1367' },
+                    11: { title: 'Sustainable Cities', targets: 10, indicators: 15, color: '#FD9D24' },
+                    12: { title: 'Responsible Consumption', targets: 11, indicators: 13, color: '#BF8B2E' },
+                    13: { title: 'Climate Action', targets: 5, indicators: 8, color: '#3F7E44' },
+                    14: { title: 'Life Below Water', targets: 10, indicators: 10, color: '#0A97D9' },
+                    15: { title: 'Life on Land', targets: 12, indicators: 14, color: '#56C02B' },
+                    16: { title: 'Peace & Justice', targets: 12, indicators: 23, color: '#00689D' },
+                    17: { title: 'Partnerships', targets: 19, indicators: 25, color: '#19486A' },
+                    18: { title: 'SDG Totals', stat_highlight: '35%', stat_description: 'Targets on track/progress.', stat_citation: '[19]', color: '#1f2937' } // SDG Logo - Shortened description and citation
+                };
+
+                let sdgIconsHtml = '';
+                for (let i = 1; i <= 17; i++) {
+                    const data = sdgData[i];
+                    const isSDG4 = i === 4;
+                    const backContent = data.stat_highlight ?
+                        `<p class="stat-highlight">${data.stat_highlight}</p><p class="stat-description">${data.stat_description}</p><p class="stat-citation citation" data-ref-id="${data.stat_citation.replace(/[\[\]]/g, '')}">${data.stat_citation}</p>` :
+                        `<p class="font-bold mb-1">${data.title}</p><p class="text-xs">Targets: ${data.targets} | Indicators: ${data.indicators}</p>`;
+
+                    sdgIconsHtml += `
+                        <div class="flip-card aspect-square w-full ${isSDG4 ? 'sdg-card-glow' : ''}" tabindex="0">
+                            <div class="flip-card-inner">
+                                <div class="flip-card-front"><img src="images/sdg-${i}.png" alt="SDG ${i} - ${data.title}" class="w-full h-full object-contain p-3"/></div>
+                                <div class="flip-card-back sdg-back-${i} p-3 text-white" style="background-color: ${data.color};">
+                                    ${backContent}
+                                </div>
+                            </div>
+                        </div>`;
+                }
+
+                // Add the main SDG logo as the 18th item
+                const logoData = sdgData[18];
+                sdgIconsHtml += `
+                    <div class="flip-card aspect-square w-full" tabindex="0">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front"><img src="images/SDG-Logo.png" alt="Sustainable Development Goals Logo" class="w-full h-full object-contain p-3"/></div>
+                            <div class="flip-card-back sdg-back-18 p-3 text-white" style="background-color: ${logoData.color};">
+                                <p class="stat-highlight">${logoData.stat_highlight}</p>
+                                <p class="stat-description">${logoData.stat_description}</p>
+                                <p class="stat-citation citation" data-ref-id="${logoData.stat_citation.replace(/[\[\]]/g, '')}">Source: UN ${logoData.stat_citation}</p>
+                            </div>
+                        </div>
+                    </div>`;
+                
+                grid.innerHTML = sdgIconsHtml;
+            },
+            sdg4ArchitectureTiles() {
+                const grid = document.getElementById('targets-grid');
+                if (!grid) return;
+                const allTargets = [...APP_DATA.sdg4TargetsDetailed.outcomes, ...APP_DATA.sdg4TargetsDetailed.implementation];
+                grid.innerHTML = APP_DATA.sdg4Targets.map(target => {
+                    const targetData = allTargets.find(t => t.id === target.id);
+                    if (!targetData) return '';
+
+                    // Determine if it's an outcome or implementation target
+                    const isOutcome = APP_DATA.sdg4TargetsDetailed.outcomes.some(o => o.id === target.id);
+                    const typeIconClass = isOutcome ? 'fa-solid fa-bullseye' : 'fa-solid fa-gears';
+                    const typeIconTitle = isOutcome ? 'Outcome Target' : 'Means of Implementation';
+
+                    return `<div class="interactive-tile ${isOutcome ? 'outcome-gradient-bg' : 'means-gradient-bg'}" data-modal-type="target" data-id="${target.id}" tabindex="0">
+                        <div class="target-type-icon" title="${typeIconTitle}"><i class="${typeIconClass}"></i></div>
+                        <i class="icon ${target.icon} ${target.color}"></i>
+                        <div class="tile-content">
+                            <h3 class="tile-title">${target.id}</h3>
+                            <p class="tile-subtitle">${target.title}</p>
+                            <p class="tile-indicator"><strong>Indicator ${targetData.indicators[0].num}:</strong> ${targetData.indicator_short}</p>
+                        </div>
+                        <p class="tile-footer">View Details &rarr;</p>
+                    </div>`;
+                }).join('');
+            },
+            policies() {
+                const grid = document.getElementById('policy-grid');
+                if(!grid) return;
+                grid.innerHTML = APP_DATA.policies.map(p => `
+                    <div class="policy-card bg-white p-6 rounded-2xl shadow-sm" data-modal-type="policy" data-id="${p.id}" tabindex="0">
+                        <i class="${p.icon} text-4xl text-[var(--sdg-blue)] mb-4"></i>
+                        <h3 class="text-2xl font-bold mb-2">${p.title}</h3>
+                        <p class="text-medium-text text-sm">${p.short_text}</p>
+                    </div>`).join('');
+            },
+            innovations() {
+                const populateGrid = (gridId, data, type) => {
+                    const grid = document.getElementById(gridId);
+                    if (!grid) return;
+                    grid.innerHTML = data.map(item => `
+                        <div class="interactive-tile bg-white p-6 rounded-2xl shadow-lg flex flex-col items-center text-center ${item.title === 'Finland' ? 'finland-subtle-border' : ''}" data-modal-type="${type}" data-id="${item.title}" tabindex="0">
+                            <div class="w-full h-48 mb-4 rounded-lg overflow-hidden">
+                                <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover"/>
+                            </div>
+                            <h3 class="tile-title text-xl font-bold mb-2">${item.title}</h3>
+                            <p class="tile-subtitle text-medium-text flex-grow">${item.text}</p>
+                            <p class="tile-footer text-sm font-semibold text-[var(--sdg-blue)] mt-4">Learn More &rarr;</p>
+                        </div>`).join('');
+                };
+                populateGrid('global-innovations-grid', APP_DATA.globalInnovations, 'innovation');
+                populateGrid('indian-innovations-grid', APP_DATA.indianInnovations, 'innovation');
+            },
+            interlinkages() {
+                const grid = document.getElementById('interlink-grid');
+                if(!grid) return;
+                grid.innerHTML = APP_DATA.interlinkages.map(link => `
+                    <div class="sdg-interlink-card bg-white p-4 rounded-xl shadow-sm text-center" data-modal-type="interlink" data-id="${link.sdg}">
+                        <img src="./images/sdg-${link.sdg}.png" alt="SDG ${link.sdg}" class="w-20 h-20 mx-auto"/>
+                        <p class="font-bold mt-3" style="color: ${link.color};">${link.title}</p>
+                    </div>
+                `).join('');
+            },
+            referencesSidebar() {
+                const list = document.getElementById('ref-list');
+                if(!list) return;
+                list.innerHTML = Object.entries(APP_DATA.references).map(([id, ref]) => `
+                    <li id="ref-${id}">
+                        <span class="ref-number">[${id}]</span>
+                        <p class="ref-text">${ref.text} <a href="${ref.url}" target="_blank" rel="noopener noreferrer">Access Source &rarr;</a></p>
+                    </li>`).join('');
+            }
+        };
+
+        // --- 5. EVENT LISTENERS & HANDLERS --- 
+        function setupEventListeners() {
+            // Smooth scrolling for dot navigation
+            document.querySelectorAll('#dot-nav a').forEach(anchor => anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
+            }));
+
+            // Main click handler for various interactive elements
+            document.body.addEventListener('click', (e) => {
+                const keyword = e.target.closest('.keyword-interactive');
+                const explainer = e.target.closest('.explainer-icon');
+                const tile = e.target.closest('.interactive-tile, .policy-card, .sdg-interlink-card');
+                const citation = e.target.closest('.citation');
+                const modalRefBtn = e.target.closest('.modal-ref-btn');
+                
+                if (keyword) {
+                    UI.showContentModal('fa-solid fa-book-open', `Definition: ${keyword.textContent}`, `<p class="text-lg">${keyword.dataset.definition}</p>`);
+                    return;
+                }
+                
+                if (explainer) {
+                    UI.showExplainer(explainer, explainer.dataset.explainer);
+                    return;
+                } else if (!e.target.closest('#explainer-popover')) {
+                    UI.hideExplainer();
+                }
+                
+                if (tile) handleTileClick(tile);
+                
+                if (citation) {
+                    e.preventDefault();
+                    UI.openSidebar();
+                    UI.highlightReference(citation.dataset.refId);
+                }
+                
+                if (modalRefBtn) {
+                    UI.hideContentModal();
+                    setTimeout(() => {
+                       UI.openSidebar();
+                       UI.highlightReference(modalRefBtn.dataset.refId);
+                    }, 300); // Wait for modal to hide
+                }
+            });
+            
+            // Modal Closing
+            UI.contentModalBackdrop.querySelector('.popup-close-btn')?.addEventListener('click', () => UI.hideContentModal());
+            UI.contentModalBackdrop.addEventListener('click', (e) => { if (e.target === UI.contentModalBackdrop) UI.hideContentModal(); });
+
+            // Sidebar Toggling & Closing
+            const sidebar = document.getElementById('ref-sidebar');
+            document.getElementById('ref-toggle-btn').addEventListener('click', () => UI.openSidebar());
+            document.getElementById('ref-sidebar-close-btn').addEventListener('click', () => UI.closeSidebar());
+            document.body.addEventListener('click', e => {
+                if (sidebar.classList.contains('open') && !sidebar.contains(e.target) && e.target !== document.getElementById('ref-toggle-btn') && !e.target.closest('.citation, .modal-ref-btn, #ref-toggle-btn')) {
+                    UI.closeSidebar();
+                }
+            });
+
+            // Global Keydown Listener
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    if (UI.contentModalBackdrop.classList.contains('visible')) UI.hideContentModal();
+                    if (UI.refSidebar.classList.contains('open')) UI.closeSidebar();
+                }
+            });
+            
+            window.addEventListener('scroll', handleScroll);
+        }
+        
+        function handleTileClick(tile) {
+            const type = tile.dataset.modalType;
+            const id = tile.dataset.id;
+            
+            if (type === 'target') {
+                const allTargets = [...APP_DATA.sdg4TargetsDetailed.outcomes, ...APP_DATA.sdg4TargetsDetailed.implementation];
+                const data = allTargets.find(t => t.id === id);
+                if (!data) return;
+                const content = `<p class="text-lg mb-6 pb-6 border-b border-gray-200">${data.text}</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <h4 class="font-bold text-dark-text mb-2 text-lg">Key Stats</h4>
+                            <p class="text-medium-text">${data.key_stats}</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-dark-text mb-2 text-lg">Understanding</h4>
+                            <p class="text-medium-text">${data.understanding}</p>
+                        </div>
+                    </div>
+                    <h4 class="font-bold text-dark-text mb-3 text-lg">Global Indicator(s):</h4>
+                    <div class="space-y-4 text-medium-text text-sm">${data.indicators.map(ind => `<div><p class="font-semibold text-gray-800">Indicator ${ind.num}</p><p>${ind.text}</p></div>`).join('')}</div>`;
+                UI.showContentModal('fa-solid fa-bullseye', `Target ${data.id}: ${data.title}`, content, '3');
+            } else if (type === 'innovation') {
+                const allInnovations = [...APP_DATA.globalInnovations, ...APP_DATA.indianInnovations];
+                const data = allInnovations.find(i => i.title === id);
+                if (!data) return;
+
+                let contentHtml = `<p class="text-lg mb-4">${data.details}</p>`;
+
+                if (data.stats) {
+                    if (data.stats.type === "non-readers") {
+                        contentHtml += `
+                            <div class="bg-light-bg p-4 rounded-lg mb-4">
+                                <h4 class="font-bold text-dark-text mb-2">Key Learning Gains:</h4>
+                                <p><strong>${data.stats.grade} Non-Readers:</strong> Reduced from <strong>${data.stats.before}</strong> to <strong>${data.stats.after}</strong></p>
+                            </div>
+                        `;
+                    } else if (data.stats.type === "pisa") {
+                        contentHtml += `
+                            <div class="bg-light-bg p-4 rounded-lg mb-4">
+                                <h4 class="font-bold text-dark-text mb-2">PISA ${data.stats.year} Scores:</h4>
+                                <ul class="list-disc list-inside space-y-1">
+                                    <li><strong>Mathematics:</strong> ${data.stats.math.score} (OECD Avg: ${data.stats.math.oecd_avg})</li>
+                                    <li><strong>Reading:</strong> ${data.stats.reading.score} (OECD Avg: ${data.stats.reading.oecd_avg})</li>
+                                    <li><strong>Science:</strong> ${data.stats.science.score} (OECD Avg: ${data.stats.science.oecd_avg})</li>
+                                </ul>
+                                <p class="text-sm text-light-text mt-2">Source: OECD PISA ${data.stats.year} Results</p>
+                            </div>
+                        `;
+                    }
+                }
+                UI.showContentModal('fa-solid fa-lightbulb', data.title, contentHtml, data.refId);
+            } else if (type === 'policy') {
+                const data = APP_DATA.policies.find(p => p.id === id);
+                if (!data) return;
+                UI.showContentModal('fa-solid fa-landmark', data.title, `<p class="text-lg">${data.details}</p>`, data.refId);
+            } else if (type === 'interlink') {
+                const data = APP_DATA.interlinkages.find(l => l.sdg == id);
+                if (!data) return;
+                const content = `<div class="space-y-6">
+                    <div><h4 class="text-lg font-bold text-green-600 flex items-center gap-2"><i class="fa-solid fa-arrows-spin"></i>Synergy</h4><p>${data.synergy}</p></div>
+                    <div><h4 class="text-lg font-bold text-red-600 flex items-center gap-2"><i class="fa-solid fa-hand"></i>Trade-off</h4><p>${data.tradeoff}</p></div>
+                </div>`;
+                UI.showContentModal(data.icon, `SDG 4 & ${data.title}`, content, '11');
+            }
+        }
+        
+        // --- 6. CHART RENDERING --- 
+        function renderAllCharts() {
+            const observer = new IntersectionObserver((entries, obs) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const id = entry.target.id;
+                        if (!chartInstances[id]) {
+                           if (id === 'outOfSchoolChart') renderOutOfSchoolChart();
+                           if (id === 'indiaProgressChart') renderIndiaProgressChart();
+                        }
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, { rootMargin: "0px 0px -100px 0px" });
+            ['outOfSchoolChart', 'indiaProgressChart'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) observer.observe(el);
+            });
+        }
+        
+        const commonChartOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } };
+
+        function renderOutOfSchoolChart(){
+            const ctx = document.getElementById('outOfSchoolChart')?.getContext('2d');
+            if (!ctx) return;
+            chartInstances['outOfSchoolChart'] = new Chart(ctx, { type: 'bar', 
+                data: {
+                    labels: ['Primary (78M)', 'Lower Secondary (64M)', 'Upper Secondary (130M)'],
+                    datasets: [{ label: 'Out-of-School Children (Millions)', data: [78, 64, 130], backgroundColor: ['#34d399', '#f59e0b', '#ef4444'] }]
+                }, 
+                options: { ...commonChartOptions, indexAxis: 'y' } 
+            });
+            document.getElementById('outOfSchoolChart-a11y').textContent = "Bar chart of out-of-school numbers: Primary 78M, Lower Secondary 64M, Upper Secondary 130M.";
+        }
+
+        function renderIndiaProgressChart() {
+            const ctx = document.getElementById('indiaProgressChart')?.getContext('2d');
+            if (!ctx) return;
+            chartInstances['indiaProgressChart'] = new Chart(ctx, { type: 'line', 
+                data: {
+                    labels: ['2020-21', '2021-22', '2022-23', '2023-24'],
+                    datasets: [
+                        { label: 'ANER Elementary (%)', data: [95.2, 95.8, 96.1, 96.5], borderColor: '#3b82f6', tension: 0.1, borderWidth: 3 },
+                        { label: 'GER Secondary (%)', data: [77.9, 78.5, 79.1, 79.6], borderColor: '#f59e0b', tension: 0.1, borderWidth: 3 },
+                        { label: 'SDG 4 Score', data: [57, 58, 59, 61], borderColor: '#10b981', tension: 0.1, borderWidth: 3 }
+                    ]
+                }, 
+                options: { ...commonChartOptions, plugins: {legend: {display: true, position: 'bottom'}}}
+            });
+            document.getElementById('indiaProgressChart-a11y').textContent = "Line chart of India's progress 2020-2024. ANER Elementary rose from 95.2% to 96.5%. GER Secondary from 77.9% to 79.6%. SDG 4 score from 57 to 61.";
+        }
+        
+        
+        
+        function setupIntersectionObserver() {
+            const sections = document.querySelectorAll('.reveal');
+            const observerOptions = { root: null, rootMargin: '0px', threshold: 0.1 };
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+            sections.forEach(section => { observer.observe(section); });
+
+            // New observer for opinion cards
+            const opinionCards = document.querySelectorAll('.opinion-card');
+            const opinionObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { root: null, rootMargin: '0px', threshold: 0.5 }); // Higher threshold for cards
+            opinionCards.forEach(card => { opinionObserver.observe(card); });
+        }
+        
+        function handleScroll() {
+            const scrollProgress = document.getElementById('scroll-progress');
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            scrollProgress.style.width = (scrollTop / docHeight) * 100 + '%';
+
+            const sections = document.querySelectorAll('main > div[id^="part"]');
+            let currentSectionId = '';
+            sections.forEach(section => {
+                if (scrollTop >= section.offsetTop - 200) {
+                    currentSectionId = section.id;
+                }
+            });
+
+            // Animation for transition from Lobby to Intro SDGs
+            const lobbySection = document.getElementById('lobby');
+            const lobbyContent = lobbySection.querySelector('.text-center.z-20.p-4.reveal');
+            const lobbyOverlay = lobbySection.querySelector('.absolute.inset-0.bg-gradient-to-t');
+            const introSdgsSection = document.getElementById('intro-sdgs');
+
+            if (lobbySection && lobbyContent && lobbyOverlay && introSdgsSection) {
+                const transitionStart = lobbySection.offsetTop + lobbySection.offsetHeight * 0.5; // Start halfway through lobby
+                const transitionEnd = introSdgsSection.offsetTop; // End when intro-sdgs starts
+
+                const transitionProgress = Math.max(0, Math.min(1, (scrollTop - transitionStart) / (transitionEnd - transitionStart)));
+
+                // Animate lobby content
+                lobbyContent.style.opacity = 1 - transitionProgress;
+                lobbyContent.style.transform = `scale(${1 - transitionProgress * 0.2}) translateY(${transitionProgress * 50}px)`; // Scale down and move up
+
+                // Animate lobby overlay
+                lobbyOverlay.style.opacity = 1 - transitionProgress;
+            }
+
+            const dots = document.querySelectorAll('#dot-nav .dot-link');
+            dots.forEach(dot => {
+                dot.classList.remove('active');
+                if (dot.getAttribute('href') === `#${currentSectionId}`) {
+                    dot.classList.add('active');
+                }
+            });
+        }
+
+        // --- 7. INITIALIZATION --- 
+        function init() {
+            // Populate the page with dynamic content first
+            Population.dotNav();
+            Population.sdgIcons();
+            Population.sdg4ArchitectureTiles();
+            Population.policies();
+            Population.interlinkages();
+            Population.innovations();
+            Population.referencesSidebar();
+            
+            // Then, set up all event listeners and interactive elements
+            setupEventListeners();
+            setupIntersectionObserver();
+            renderAllCharts();
+            handleScroll();
+            setupInterconnectionsVideo(); // Call the new video setup function
+
+            console.log("Annotated Digital Narrative Initialized Successfully.");
+        }
+
+        function setupInterconnectionsVideo() {
+            const video = document.getElementById('interconnections-video');
+            if (!video) return;
+
+            const videoSources = [
+                'images/connections-1.mp4',
+                'images/connections-2.mp4'
+            ];
+            let currentVideoIndex = 0;
+
+            function playNextVideo() {
+                video.src = videoSources[currentVideoIndex];
+                video.load();
+                video.play();
+                currentVideoIndex = (currentVideoIndex + 1) % videoSources.length;
+            }
+
+            video.addEventListener('ended', playNextVideo);
+
+            // Play the first video
+            playNextVideo();
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    })();
+    </script>
+</body>
+</html>
